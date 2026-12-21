@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Well Watcher</title>
+<meta name="claude:search" content="Well Watcher — soft pink & purple bar inventory for your phone. Enter bottles and ounces on hand for spirits, mixers, garnish and batches; it calculates how many of each cocktail can be made, the limiting ingredient, batch checks and a shopping list. Similar to a bar stock count and par sheet.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #fdf2f8;
+  --card: #ffffff;
+  --tx: #4a1942;
+  --mut: #9d7a9a;
+  --ln: #f0d4e8;
+  --ac: #c026a0;
+  --ac-soft: #fce7f6;
+  --ok: #059669;
+  --wn: #d97706;
+  --bd: #e11d48;
+  --tab-bg: #ffffff;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1020;
+    --card: #2a1a30;
+    --tx: #fce7f6;
+    --mut: #c4a0c0;
+    --ln: #4a2a50;
+    --ac: #f0abfc;
+    --ac-soft: #3b1f40;
+    --ok: #34d399;
+    --wn: #fbbf24;
+    --bd: #fb7185;
+    --tab-bg: #2a1a30;
+  }
+}
+* { box-sizing: inherit; }
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font: 16px/1.45 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 10;
+}
+header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 5;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--ln);
+}
+h1 {
+  font-size: 22px;
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ac);
+}
+h1 small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mut);
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+}
+main {
+  padding: 14px 14px 110px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.tabs {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  gap: 0;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--tab-bg);
+  border-top: 1px solid var(--ln);
+  z-index: 30;
+  box-shadow: 0 -4px 20px rgba(192, 38, 160, 0.08);
+}
+.tabs button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 14px;
+  padding: 8px 2px;
+  background: transparent;
+  color: var(--mut);
+  font: 600 11px -apple-system, system-ui, sans-serif;
+}
+.tabs button i {
+  font-style: normal;
+  font-size: 22px;
+  line-height: 1;
+}
+.tabs button.on {
+  background: var(--ac-soft);
+  color: var(--ac);
+}
+.card, details {
+  background: var(--card);
+  border: 1px solid var(--ln);
+  border-radius: 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(192, 38, 160, 0.06);
+}
+.card {
+  padding: 14px 16px;
+}
+.card h2 {
+  font-size: 16px;
+  margin: 0 0 10px;
+  font-weight: 700;
+  color: var(--ac);
+}
+details summary {
+  padding: 14px 16px;
+  font-weight: 650;
+  font-size: 15px;
+  cursor: pointer;
+  list-style: none;
+  position: relative;
+  color: var(--tx);
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::after {
+  content: "+";
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  font-size: 20px;
+  color: var(--mut);
+  font-weight: 400;
+}
+details[open] > summary::after { content: "–"; }
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--ln);
+}
+.row .n { flex: 1; min-width: 140px; }
+.row .n small {
+  display: block;
+  color: var(--mut);
+  font-size: 12px;
+  margin-top: 1px;
+}
+input, select, textarea {
+  font: inherit;
+  color: var(--tx);
+  background: var(--bg);
+  border: 1.5px solid var(--ln);
+  border-radius: 12px;
+  padding: 10px 12px;
+  min-height: 44px;
+  caret-color: var(--ac);
+}
+input[type=number] {
+  width: 84px;
+  text-align: right;
+}
+select { max-width: 110px; }
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--ac);
+  box-shadow: 0 0 0 3px rgba(192, 38, 160, 0.18);
+}
+::placeholder { color: var(--mut); opacity: 0.75; }
+button.sm {
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--ac-soft);
+  color: var(--ac);
+  border: 1.5px solid var(--ln);
+  font: 600 14px -apple-system, system-ui, sans-serif;
+  padding: 8px 14px;
+}
+button.sm:active {
+  background: var(--ac);
+  color: #fff;
+}
+.tg {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--ln);
+  font-size: 15px;
+}
+.tg:first-of-type { border-top: 0; }
+.tg .r {
+  text-align: right;
+  color: var(--mut);
+  font-size: 13px;
+}
+.b { font-weight: 700; }
+.ok { color: var(--ok); }
+.wn { color: var(--wn); }
+.bd { color: var(--bd); }
+.mut { color: var(--mut); font-size: 13px; }
+.crit { border-color: var(--bd); }
+
+
+/* Barcode scanner */
+.scan-bar{margin-bottom:10px}
+.scan-btn{width:100%;font-size:15px;padding:12px;border-color:var(--ac);background:var(--ac-soft)}
+.scan-overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(20,8,24,.72);
+  display:flex;align-items:flex-end;justify-content:center;
+  padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
+}
+.scan-overlay[hidden]{display:none}
+.scan-panel{
+  width:100%;max-width:480px;
+  background:var(--card);
+  border-radius:20px 20px 16px 16px;
+  border:1px solid var(--ln);
+  overflow:hidden;
+  box-shadow:0 -8px 32px rgba(192,38,160,.15);
+}
+.scan-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px;gap:10px;
+  border-bottom:1px solid var(--ln);
+}
+.scan-top #scanStatus{font-weight:600;color:var(--ac);font-size:14px}
+.scan-view{
+  position:relative;background:#000;
+  aspect-ratio:4/3;max-height:52vh;
+}
+.scan-view video{
+  width:100%;height:100%;object-fit:cover;display:block;
+}
+.scan-frame{
+  position:absolute;inset:18% 12%;
+  border:2px solid rgba(240,171,252,.85);
+  border-radius:12px;
+  box-shadow:0 0 0 999px rgba(0,0,0,.35);
+  pointer-events:none;
+}
+.scan-bottom{padding:12px 14px 16px}
+.scan-bottom #scanResult{font-size:14px;margin-bottom:6px;word-break:break-all}
+.row.scan-hit{
+  background:var(--ac-soft);
+  transition:background .3s;
+}
+.toast{
+  position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);
+  background:var(--ac);color:#fff;
+  padding:10px 18px;border-radius:999px;
+  font-weight:600;font-size:14px;
+  z-index:110;box-shadow:0 4px 20px rgba(192,38,160,.35);
+  max-width:90vw;text-align:center;
+}
+.toast[hidden]{display:none}
+
+.bc-tag{
+  display:inline-block;
+  font-size:10px;
+  color:var(--ac);
+  opacity:0.85;
+  margin-left:4px;
+  letter-spacing:-0.05em;
+}
+button.bc-set{
+  min-height:40px;
+  min-width:40px;
+  padding:6px 8px;
+  font-size:16px;
+  flex-shrink:0;
+}
+
+/* Well blueprint / count modes */
+.mode-bar{
+  display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;
+}
+.mode-btn{flex:1;min-width:0;text-align:center;padding:10px 8px}
+.mode-btn.on{
+  background:var(--ac);color:#fff;border-color:var(--ac);
+}
+.well-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:22px;height:22px;border-radius:999px;
+  background:var(--ac-soft);color:var(--ac);
+  font-size:12px;font-weight:700;margin-right:6px;
+}
+.well-list .row{border-top:1px solid var(--ln)}
+.well-list .well-step{display:none}
+.well-edit .n{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+
+/* Multi-floor locations */
+.loc-row{flex-direction:column;align-items:stretch;gap:8px}
+.loc-row .n{min-width:0}
+.loc-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+  width:100%;
+}
+.loc-cell{
+  display:flex;flex-direction:column;gap:2px;
+  font-size:11px;font-weight:600;color:var(--mut);
+  text-align:center;
+}
+.loc-cell input{
+  width:100%;text-align:center;padding:8px 4px;
+  min-height:40px;font-size:15px;
+}
+.loc-total{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+  font-size:14px;
+}
+.loc-total b{color:var(--ac);font-size:16px;min-width:2ch}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/barcode-detector@3/dist/iife/polyfill.min.js"></script>
+</head>
+<body>
+<header>
+<h1>🫧 Well Watcher<small>bar inventory · made cute</small></h1>
+<div class="tabs"><button id="t1" class="on"><i>📋</i>Count</button><button id="t2"><i>📊</i>Results</button><button id="t3"><i>📈</i>Sales</button><button id="t4"><i>💲</i>COGS</button><button id="t5"><i>🍹</i>Menu</button></div>
+</header>
+<main>
+<div id="v1"></div>
+<div id="v2" hidden></div>
+<div id="v3" hidden></div>
+<div id="v4" hidden></div>
+<div id="v5" hidden></div>
+</main>
+<div id="scanOverlay" class="scan-overlay" hidden>
+  <div class="scan-panel">
+    <div class="scan-top">
+      <button type="button" class="sm" id="scanClose">Close</button>
+      <span id="scanStatus">Point at a barcode</span>
+    </div>
+    <div class="scan-view">
+      <video id="scanVideo" playsinline muted autoplay></video>
+      <div class="scan-frame"></div>
+    </div>
+    <div class="scan-bottom">
+      <div id="scanResult" class="mut">Ready</div>
+      <div id="scanAssign" hidden>
+        <p class="mut">No match. Link this code to an item:</p>
+        <select id="scanItemPick" style="width:100%;max-width:none;margin:8px 0"></select>
+        <button type="button" class="sm" id="scanLink">Link &amp; +1</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+var KZ=[[661,"1/6 bbl"],[992,"1/4 bbl"],[1984,"1/2 bbl"]];
+var LOCS=[{id:"f1",name:"1st"},{id:"f2",name:"2nd"},{id:"f3",name:"3rd"},{id:"cage",name:"Cage"}];
+var SZ=[[25.4,"750 mL"],[33.8,"1 L"],[59.2,"1.75 L"]];
+// id,name,cat,unit,size,selectable
+var I=[
+["donjulio","Don Julio Reposado","Spirits","btl",25.4,1],["titos","Tito’s Vodka","Spirits","btl",33.8,1],["skyy","SKYY Vodka","Spirits","btl",33.8,1],["mandarin","Absolut Mandarin","Spirits","btl",25.4,1],["peppar","Absolut Peppar","Spirits","btl",25.4,1],["tanteo","Tanteo Jalapeño","Spirits","btl",25.4,1],["bulleit","Bulleit Bourbon","Spirits","btl",25.4,1],["t1800","1800 Reposado","Spirits","btl",25.4,1],["casa","Casamigos Blanco","Spirits","btl",25.4,1],["cuervo","Jose Cuervo","Spirits","btl",25.4,1],["sauza","Sauza Silver","Spirits","btl",25.4,1],
+["citronge","Patrón Citrónge Lime","Liqueurs & wine","btl",25.4,1],["cointreau","Cointreau","Liqueurs & wine","btl",25.4,1],["gm","Grand Marnier","Liqueurs & wine","btl",25.4,1],["campari","Campari","Liqueurs & wine","btl",25.4,1],["hw","High West Barrel Aged Manhattan","Liqueurs & wine","btl",25.4,1],["pinot","Estancia Pinot Grigio (750 mL)","Liqueurs & wine","btl",25.4,0],["prosecco","Bollicini Prosecco (750 mL)","Liqueurs & wine","btl",25.4,0],
+["tres","Tres Agaves Margarita Mix","Mixers & juices","oz",1,0],["zing","Zing Zang Bloody Mary Mix","Mixers & juices","oz",1,0],["sour","Premium Citrus Sour","Mixers & juices","btl",33.8,0],["oj","Orange juice","Mixers & juices","oz",1,0],["pine","Pineapple juice","Mixers & juices","oz",1,0],["club","Club soda","Mixers & juices","oz",1,0],["lime","Finest Call Lime Juice","Mixers & juices","btl",33.8,0],["cane","Monin Cane Syrup","Mixers & juices","oz",1,0],["peach","Monin White Peach Syrup","Mixers & juices","btl",16.9,0],["melon","Real Watermelon Puree","Mixers & juices","btl",16.9,0],["straw","Real Strawberry","Mixers & juices","btl",16.9,0],["mango","Real Mango","Mixers & juices","btl",16.9,0],["moon","Blue Moon Belgian White (draft)","Draft (kegs)","keg",661,2],
+["limes","Whole limes (4 wedges each)","Garnish","limes",4,0],["lemons","Whole lemons (4 wedges each)","Garnish","lemons",4,0],["mint","Mint leaves","Garnish","leaves",1,0],["basil","Basil leaves","Garnish","leaves",1,0],["pchunk","Pineapple chunks","Garnish","pieces",1,0],["dberry","Diced strawberry","Garnish","oz",1,0],
+["b_sang","Topgolf Sangria batch (made)","Pre-made batches","oz",1,0],["b_cab","Citrus Cabana batch","Pre-made batches","oz",1,0],["b_pun","Pineapple Punch batch","Pre-made batches","oz",1,0],["b_tg","Topgolf Marg batch (made)","Pre-made batches","oz",1,0],["b_fro","Frozen Topgolf Margarita","Pre-made batches","oz",1,0],["b_roc","Rocks Topgolf Margarita","Pre-made batches","oz",1,0]
+];
+var DRAFTS=["Blue Moon Belgian White","Bud Light","Coors Light","Dos XX Lager","Michelob Ultra","Miller Lite","Modelo Especial","Stella Artois","Voodoo Ranger Juicy Haze","Budweiser","Coors Banquet","Corona Premier","Shiner Bock"];
+var CANS=[["Bud Light","16 oz btl"],["Coors Light","16 oz btl"],["Michelob Ultra","16 oz btl"],["Miller Lite","16 oz btl"],["Corona Extra","12 oz btl"],["Dos XX Lager","12 oz btl"],["Guinness Draught","14.9 oz can"],["Heineken","12 oz btl"],["Angry Orchard Crisp Apple","12 oz btl"],["High Noon Pineapple","12 oz can"],["High Noon Watermelon","12 oz can"],["High Noon Tequila Lime","12 oz can"],["Sun Cruiser Classic Iced Tea","12 oz can"],["Twisted Tea Original","12 oz can"],["White Claw Black Cherry","12 oz can"],["White Claw Mango","12 oz can"],["Athletic Run Wild IPA","12 oz can"],["Bero Kingston Golden Pils","12 oz can"],["Bero Spider Man","12 oz can"],["Heineken 0.0","12 oz btl"],["Michelob Ultra Zero","12 oz can"],["Michelob Ultra Pure Gold","12 oz btl"],["Topo Chico Strawberry Guava","12 oz can"]];
+var SHOTS=["Hennessy VS","Aperol","Baileys Irish Cream","Cointreau","Disaronno","Fiorente Elderflower","Grand Marnier","Jagermeister","Kahlua","Licor 43","RumChata","Rumple Minze","Bombay Sapphire","Hendricks","House Gin","Tanqueray","Bacardi","Captain Morgan","Don Q","Malibu","Mount Gay","Glenlivet","Johnnie Walker Black","Casamigos Blanco","Don Julio 1942","Don Julio Reposado","Espolon","Ghost Blanco","Lunazul Blanco","Milagro Reposado","Montelobos Mezcal","Patron Reposado","Patron Silver","Absolut","Absolut Citron","Deep Eddy Lemon","Deep Eddy Lime","Deep Eddy Pineapple","Deep Eddy Ruby","Grey Goose","Ketel One","New Amsterdam","Smirnoff Raspberry","Angels Envy","Buffalo Trace","Bulleit Bourbon","Crown Royal","Crown Royal Apple","Evan Williams","Fireball","Jack Daniels","Jameson","Fireball Blazin\u2019 Apple","Jim Beam","Knob Creek Rye","Makers Mark","Ole Smoky Blackberry","Woodford Reserve"];
+var BATCHES=[
+{id:"b_sang",name:"Topgolf Sangria",yield:240,ing:{n_ruffino:128,n_deepeddyruby:34,n_aperol:9,peach:9,mango:9,sour:34,pine:17}},
+{id:"n_b_tea",name:"Topgolf Tea",yield:676,ing:{sour:406,n_dekuypertriplesec:68,n_bombaysapphire:68,n_bacardi:68,n_absolut:68}},
+{id:"b_tg",name:"Topgolf Marg",yield:586,ing:{lime:17,n_b_hmm:271,cointreau:45,n_lunazulblanco:135}},
+{id:"n_b_hmm",name:"House Marg Mix",yield:112,ing:{n_finestcallsugar:32,lime:24,n_finestcalllemon:8}},
+{id:"n_b_sunset",name:"Sunset Marg",yield:190,ing:{n_patronsilver:40,n_fiorenteelderflower:20,n_moninbloodorange:30,oj:60,lime:20,n_finestcallsugar:20}},
+{id:"n_b_coco",name:"The Coco Melon",yield:140,ing:{n_milagroreposado:60,lime:40,melon:20,n_monincoconut:20}},
+{id:"n_b_p20",name:"Patr\u00f3n No. 20",yield:200,ing:{n_tgblendpatron:60,n_licor43:20,n_finestcalllemon:30,pine:40,n_moninmango:30}},
+{id:"n_b_ssl",name:"Spiked Strawberry Lemonade",yield:234,ing:{titos:108,sour:108,straw:18}},
+{id:"n_b_mist",name:"Mistletoe Marg",yield:134,ing:{casa:34,n_malibu:12,pine:22,n_moninhibiscus:16,lime:16}},
+{id:"n_b_berry",name:"Berry Bash",yield:204,ing:{n_smirnoffraspberry:34,n_bombaysapphire:10,n_dekuyperrazzmatazz:7,n_realblackberry:17,sour:68}},
+{id:"n_b_azalea",name:"Topgolf Azalea (N/A)",yield:186,ing:{n_lemonade:84,pine:34,n_finestcalllemon:34,n_grenadine:34}},
+{id:"n_b_mango",name:"Mango Cooler (N/A)",yield:238,ing:{n_moninmango:34,sour:68,pine:68,n_grapefruitjuice:68}},
+{id:"n_b_flime",name:"N/A Frozen Limeade",yield:507,ing:{n_b_hmm:355,n_finestcalllemon:17}},
+{id:"n_b_fpc",name:"N/A Frozen Pi\u00f1a Colada",yield:212,ing:{n_realcreamofcoconut:34,n_moninpassionfruit:8,pine:68}},
+{id:"n_b_flem",name:"N/A Frozen Lemonade",yield:520,ing:{n_lemonade:474,n_finestcallsugar:34,n_finestcalllemon:12}}];
+var BDRINKS=[
+["Topgolf Tea",{n_b_tea:5,n_pepsi:1}],
+["Sunset Marg",{n_b_sunset:4.75}],
+["Spiked Strawberry Lemonade",{n_b_ssl:3.5,club:1,lemons:1}],
+["Patr\u00f3n No. 20",{n_b_p20:5}],
+["The Coco Melon",{n_b_coco:3.5,n_qsparklinggrapefruit:2}],
+["Mistletoe Marg",{n_b_mist:6}],
+["Topgolf Marg",{b_tg:6,limes:1}],
+["Spicy Marg",{n_ghostblanco:1.5,gm:.5,n_b_hmm:3,limes:1}],
+["Topgolf Sangria",{b_sang:6}],
+["Golf Bag \u2013 Berry Bash",{n_b_berry:15.7}],
+["Topgolf Azalea (N/A)",{n_b_azalea:4}],
+["Mango Cooler (N/A)",{n_b_mango:3.5}],
+["N/A Frozen Limeade",{n_b_flime:12}],
+["N/A Frozen Pi\u00f1a Colada",{n_b_fpc:12}],
+["N/A Frozen Lemonade",{n_b_flem:10.4}]];
+var RECIPES=[
+["Adios M.F.",{sour:1,n_conciere_vodka:.5,n_bacardi:.5,n_lunazulblanco:.5,n_conciere_gin:.5,n_bluecuracao:.5,n_starry:1}],
+["Angel\u2019s Envy Old Fashioned",{n_angelsenvy:2,n_finestcallsugar:.25,n_feebrothersorangebitters:.12}],
+["Blackberry Smash",{mint:5,n_jameson:1.5,n_olesmokyblackberry:.5,n_realblackberry:.5,sour:1,club:2}],
+["Bloody Mary",{n_newamsterdam:1.5,n_bloodymixbatch:7}],
+["Blue Hawaiian",{n_malibu:1.5,n_bluecuracao:.5,pine:3}],
+["Blueberry Lemon Drop Martini",{n_deepeddylemon:2,cointreau:.5,n_finestcallsugar:.5,n_moninblueberry:.5,lemons:1}],
+["Boozy Cherry Limeade (Pint)",{n_deepeddylime:1.5,n_grenadine:.5,n_starry:5}],
+["Canadian Mule",{n_crownroyalapple:1.5,n_gingerbeer:7,limes:1}],
+["Sparkling Cherry Cosmo",{n_deepeddylemon:1.5,cointreau:.5,n_cranberryjuice:1,n_monintartcherry:.5,lime:.5,club:4}],
+["Topgolf Azalea",{n_deepeddypineapple:1.5,n_lemonade:2.5,pine:.5,n_finestcalllemon:.5,n_grenadine:.5}],
+["Salted Caramel Espresso Martini",{n_ketelone:1.5,n_licor43:.5,n_fcespresso:2.5,n_moninsaltedcaramel:.5}],
+["Tito\u2019s Transfusion",{titos:1.5,n_owenstransfusion:1}],
+["Peach Buzz",{n_hendricks:1,n_aperol:.5,melon:.75,lime:.5,n_redbullwhitepeach:1}],
+["Mistletoe Marg",{casa:1.5,n_malibu:.5,pine:1,lime:.75,n_moninhibiscus:.75}],
+["Maker\u2019s Tipsy Palmer",{n_makersmark:1.5,n_icedtea:2,n_lemonade:2,n_finestcallsugar:.75}],
+["Spiked Strawberry Lemonade",{titos:1.5,sour:1.5,straw:.25,lemons:1,club:1}],
+["Topgolf Marg",{n_lunazulblanco:1.5,cointreau:.5,tres:3,limes:1}],
+["Topgolf Tea",{n_absolut:.5,n_bacardi:.5,n_bombaysapphire:.5,n_dekuypertriplesec:.5,sour:3,n_pepsi:1}],
+["Tropical Wink",{n_deepeddypineapple:1.5,sour:.75,n_redbullyellow:3}],
+["Paloma",{n_lunazulblanco:1.5,n_grapefruitjuice:2,n_finestcallsugar:.5,lime:.5,club:2}],
+["Mexican Candy",{n_ghostblanco:1.5,melon:.5,sour:1}],
+["Patr\u00f3n No. 20",{n_tgblendpatron:1.5,n_licor43:.5,n_finestcalllemon:.75,pine:1,n_moninmango:.75}],
+["Pi\u00f1a Colada (Shaken)",{n_donq:1,n_malibu:.5,n_monincoconut:.75,pine:3,limes:1}],
+["Ranch Water",{n_lunazulblanco:1.5,lime:.5,club:5}],
+["Skinny Marg",{n_espolon:1.5,gm:.5,lime:1,n_finestcallsugar:.25,club:2}],
+["Spicy Marg",{n_ghostblanco:1.5,gm:.5,tres:3,limes:1}],
+["Strawberry Hendrick\u2019s Mule",{n_hendricks:1.5,n_finestcalllemon:.5,n_finestcallsugar:.5,straw:.75,n_gingerbeer:4}],
+["Sunset Marg",{n_patronsilver:1,n_fiorenteelderflower:.5,n_moninbloodorange:.75,oj:1.5,lime:.5,n_finestcallsugar:.5}],
+["The Bootlegger",{titos:1.5,sour:1,n_finestcallmint:.75,limes:1,lemons:1,mint:1,club:2}],
+["The Coco Melon",{n_milagroreposado:1.5,lime:1,melon:.5,n_monincoconut:.5,n_qsparklinggrapefruit:2}]];
+var BP=[["Michelob Ultra","16 oz btl",18],["Michelob Ultra Pure Gold","12 oz btl",8.5],["Bud Light","16 oz btl",1.75],["White Claw Black Cherry","12 oz can",1],["White Claw Mango","12 oz can",1],["Michelob Ultra Zero","12 oz can",1],["Miller Lite","16 oz btl",6.75],["Dos XX Lager","12 oz btl",8],["Corona Extra","12 oz btl",5],["Coors Light","16 oz btl",2.5],["Twisted Tea Original","12 oz can",1.75],["Angry Orchard Crisp Apple","12 oz btl",1],["Heineken","12 oz btl",1],["Heineken 0.0","12 oz btl",1],["Guinness Draught","14.9 oz can",1],["Topo Chico Strawberry Guava","12 oz can",1],["High Noon Pineapple","12 oz can",2],["High Noon Watermelon","12 oz can",2],["High Noon Tequila Lime","12 oz can",2],["Sun Cruiser Classic Iced Tea","12 oz can",2]];
+var PARS={n_absolut:2,n_absolutcitron:2,n_conciere_vodka:2,n_deepeddylime:2,n_deepeddyruby:1,n_greygoose:1,n_ketelone:1,n_smirnoffraspberry:3,titos:8,n_deepeddypineapple:2,casa:2,n_licor43:2,n_donjulio1942:1,donjulio:4,n_espolon:3,n_ghostblanco:4,n_lunazulblanco:9,n_milagroreposado:3,n_montelobosmezcal:1,n_patronsilver:8,n_tgblendpatron:5,sour:60,peach:4,n_fcespresso:12,lime:24,n_finestcalllemon:12,n_finestcallsugar:36,straw:24,mango:12,melon:12,n_realblackberry:18,n_grenadine:7,n_bluecuracao:5,n_finestcallmint:4,n_moninblueberry:5,n_monincoconut:8,n_moninmango:4,n_moninblueraz:8,n_moninbloodorange:10,n_moninpassionfruit:5,n_moninhibiscus:2,n_moninsaltedcaramel:1,n_monintartcherry:12,n_moninpeppermint:12,n_bacardi:2,n_captainmorgan:1,n_donq:2,n_malibu:2,n_bombaysapphire:2,n_conciere_gin:1,n_hendricks:1,n_tanqueray:1,n_angelsenvy:1,bulleit:1,n_crownroyal:3,n_crownroyalapple:2,n_evanwilliams:1,n_fireball:1,n_jackdaniels:3,n_jameson:3,n_jimbeam:1,n_knobcreekrye:1,n_makersmark:1,n_olesmokyblackberry:1,n_woodfordreserve:1,n_fireballblazinapple:1,n_johnniewalkerblack:1,n_glenlivet:1,n_buffalotrace:1,n_hennessyvs:1,n_aperol:1,cointreau:3,n_disaronno:1,n_fiorenteelderflower:2,gm:1,n_jagermeister:1,n_kahlua:1,n_rumpleminze:1,n_peachschnapps:1,n_tajin:3,n_redbulloriginal:2.5,n_redbullsf:1,n_redbullwatermelon:2.75,n_redbullwhitepeach:1.25,n_redbullyellow:1,n_trinityoakschardonnay:12,n_ruffino:12,n_joshcabernet:12,n_freixenet:24,n_studiorose:12,n_michelobultradraft:3,n_dosxxlagerdraft:1,n_millerlitedraft:1,n_coronapremierdraft:1,n_coorslightdraft:1};
+
+var DEFAULT_COSTS={
+// Spirits – approx wholesale / bottle (edit to match your invoices)
+titos:16.5,n_absolut:14,n_absolutcitron:15,n_ketelone:28,n_greygoose:32,n_deepeddylime:14,n_deepeddypineapple:14,n_deepeddylemon:14,n_deepeddyruby:14,n_smirnoffraspberry:12,n_conciere_vodka:10,n_newamsterdam:11,
+casa:42,donjulio:48,n_donjulio1942:140,n_lunazulblanco:19,n_espolon:22,n_ghostblanco:28,n_milagroreposado:28,n_patronsilver:38,n_tgblendpatron:36,n_montelobosmezcal:45,
+n_bacardi:12,n_malibu:13,n_donq:11,n_captainmorgan:14,
+n_bombaysapphire:22,n_hendricks:32,n_tanqueray:22,n_conciere_gin:10,
+n_makersmark:28,n_jackdaniels:22,n_jameson:24,n_crownroyal:25,n_crownroyalapple:26,bulleit:28,n_angelsenvy:48,n_woodfordreserve:35,n_buffalotrace:22,n_fireball:14,n_olesmokyblackberry:18,n_jimbeam:14,n_evanwilliams:12,n_knobcreekrye:32,n_fireballblazinapple:15,
+n_johnniewalkerblack:32,n_glenlivet:38,n_hennessyvs:40,
+cointreau:32,gm:35,n_licor43:28,n_aperol:22,n_fiorenteelderflower:28,n_disaronno:24,n_kahlua:18,n_jagermeister:20,n_rumpleminze:18,n_peachschnapps:10,n_dekuypertriplesec:9,
+// Mixers – per bottle or per oz where unit is oz
+sour:8,lime:9,n_finestcalllemon:9,n_finestcallsugar:8,n_grenadine:7,n_bluecuracao:8,n_finestcallmint:9,n_fcespresso:12,
+n_moninblueberry:11,n_monincoconut:11,n_moninmango:11,n_moninblueraz:11,n_moninbloodorange:12,n_moninpassionfruit:11,n_moninhibiscus:12,n_moninsaltedcaramel:12,n_monintartcherry:11,n_moninpeppermint:11,peach:11,
+straw:14,melon:14,mango:14,n_realblackberry:14,
+n_redbullyellow:2.5,n_redbullwhitepeach:2.5,n_redbulloriginal:2.5,n_redbullsf:2.5,n_redbullwatermelon:2.5,
+n_gingerbeer:0.15,n_starry:0.08,club:0.02,pine:0.06,oj:0.06,n_cranberryjuice:0.07,n_lemonade:0.05,n_grapefruitjuice:0.08,n_pepsi:0.05,n_icedtea:0.04,
+// Beer / cans – per unit
+"n_michelobultra16ozbtl":1.4,"n_millerlite16ozbtl":1.2,"n_budlight16ozbtl":1.1,"n_coorslight16ozbtl":1.1,"n_coronaextra12ozbtl":1.5,"n_dosxxlager12ozbtl":1.4
+};
+
+function nrm(s){return s.toLowerCase().replace(/[^a-z0-9]/g,"")}
+(function(){
+var cm={donjulio:"Tequila",casa:"Tequila",t1800:"Tequila",cuervo:"Tequila",sauza:"Tequila",tanteo:"Tequila",titos:"Vodka",skyy:"Vodka",mandarin:"Vodka",peppar:"Vodka",bulleit:"Whiskey",citronge:"Cordials",cointreau:"Cordials",gm:"Cordials",campari:"Cordials"};
+I.forEach(function(x){if(cm[x[0]])x[2]=cm[x[0]]});
+var add={"Cognac":["Hennessy VS"],
+"Cordials":["Aperol","Baileys Irish Cream","Disaronno","Fiorente Elderflower","Jagermeister","Kahlua","Licor 43","RumChata","Rumple Minze"],
+"Gin":["Bombay Sapphire","Hendricks","House Gin","Tanqueray"],
+"Rum":["Bacardi","Captain Morgan","Don Q","Malibu","Mount Gay"],
+"Scotch":["Glenlivet","Johnnie Walker Black"],
+"Tequila":["Don Julio 1942","Espolon","Ghost Blanco","Lunazul Blanco","Milagro Reposado","Montelobos Mezcal","Patron Reposado","Patron Silver"],
+"Vodka":["Absolut","Absolut Citron","Deep Eddy Lemon","Deep Eddy Lime","Deep Eddy Pineapple","Deep Eddy Ruby","Grey Goose","Ketel One","New Amsterdam","Smirnoff Raspberry"],
+"Whiskey":["Angels Envy","Buffalo Trace","Crown Royal","Crown Royal Apple","Evan Williams","Fireball","Fireball Blazin’ Apple","Jack Daniels","Jameson","Jim Beam","Knob Creek Rye","Makers Mark","Ole Smoky Blackberry","Woodford Reserve"]};
+Object.keys(add).forEach(function(c){add[c].forEach(function(n){I.push(["n_"+n.toLowerCase().replace(/[^a-z0-9]/g,""),n,c,"btl",25.4,1])})});
+DRAFTS.forEach(function(n){if(n!=="Blue Moon Belgian White")I.push(["n_"+nrm(n+" draft"),n+" (draft)","Draft (kegs)","keg",661,2])});
+CANS.forEach(function(p){I.push(["n_"+nrm(p[0]+p[1]),p[0]+" ("+p[1]+")","Bottles & Cans","ea",1,0])});
+[["Conciere Vodka","Vodka","n_conciere_vodka"],["Conciere Gin","Gin","n_conciere_gin"],["Peach Schnapps","Cordials"],["Trinity Oaks Chardonnay","Liqueurs & wine"],["Ruffino","Liqueurs & wine"],["Josh Cabernet","Liqueurs & wine"],["Freixenet","Liqueurs & wine"],["Studio Rose","Liqueurs & wine"]].forEach(function(p){I.push([p[2]||"n_"+nrm(p[0]),p[0],p[1],"btl",25.4,p[1]==="Liqueurs & wine"?0:1])});
+I.push(["n_tajin","Tajin","Garnish","ea",1,0]);
+I.push(["n_tgblendpatron","TG Blend Patron (No. 20)","Tequila","btl",25.4,1]);
+["Monin Blueberry","Monin Coconut","Monin Mango","Monin Blue Raz","Monin Blood Orange","Monin Passionfruit","Monin Hibiscus","Monin Salted Caramel","Monin Tart Cherry","Monin Peppermint"].forEach(function(n){I.push(["n_"+nrm(n),n,"Mixers & juices","btl",16.9,0])});
+["Finest Call Mint","Finest Call Lemon","Finest Call Sugar"].forEach(function(n){I.push(["n_"+nrm(n),n,"Mixers & juices","btl",33.8,0])});
+I.push(["n_realblackberry","Real Blackberry","Mixers & juices","btl",16.9,0]);
+I.push(["n_grenadine","Finest Call Grenadine","Mixers & juices","btl",33.8,0]);
+I.push(["n_bluecuracao","Finest Call Blue Curacao","Mixers & juices","btl",33.8,0]);
+I.push(["n_fcespresso","Finest Call Espresso Martini Mix","Mixers & juices","btl",33.8,0]);
+I.push(["n_redbullyellow","Red Bull Yellow Edition (8.4 oz can)","Mixers & juices","btl",8.4,0]);
+I.push(["n_dekuypertriplesec","DeKuyper Triple Sec","Cordials","btl",25.4,1]);
+["Starry","Ginger Beer","Cranberry Juice","Lemonade","Iced Tea","Grapefruit Juice","Pepsi","Q Sparkling Grapefruit","Fee Brothers Orange Bitters"].forEach(function(n){I.push(["n_"+nrm(n),n,"Mixers & juices","oz",1,0])});
+I.push(["n_bloodymixbatch","House Bloody Mary Mix (batch)","Pre-made batches","oz",1,0]);
+I.push(["n_dekuyperrazzmatazz","DeKuyper Razzmatazz","Cordials","btl",25.4,1]);
+I.push(["n_realcreamofcoconut","Real Cream of Coconut","Mixers & juices","oz",1,0]);
+[["n_b_tea","Topgolf Tea batch (made)"],["n_b_hmm","House Marg Mix batch (made)"],["n_b_sunset","Sunset Marg batch (made)"],["n_b_coco","The Coco Melon batch (made)"],["n_b_p20","Patr\u00f3n No. 20 batch (made)"],["n_b_ssl","Spiked Strawberry Lemonade batch (made)"],["n_b_mist","Mistletoe Marg batch (made)"],["n_b_berry","Berry Bash batch (made)"],["n_b_azalea","Topgolf Azalea (N/A) batch (made)"],["n_b_mango","Mango Cooler (N/A) batch (made)"],["n_b_flime","N/A Frozen Limeade batch (made)"],["n_b_fpc","N/A Frozen Pi\u00f1a Colada batch (made)"],["n_b_flem","N/A Frozen Lemonade batch (made)"]].forEach(function(p){I.push([p[0],p[1],"Pre-made batches","oz",1,0])});
+I.push(["n_owenstransfusion","Owen\u2019s Transfusion Mix (can)","Mixers & juices","ea",1,0]);
+I.push(["n_redbullwhitepeach","Red Bull White Peach (can)","Mixers & juices","ea",1,0]);
+I.push(["n_redbulloriginal","Red Bull Original (8.4 oz can)","Mixers & juices","btl",8.4,0]);
+I.push(["n_redbullsf","Red Bull Sugar Free (8.4 oz can)","Mixers & juices","btl",8.4,0]);
+I.push(["n_redbullwatermelon","Red Bull Watermelon (8.4 oz can)","Mixers & juices","btl",8.4,0]);
+var o=["Cognac","Cordials","Gin","Rum","Scotch","Tequila","Vodka","Whiskey","Other spirits","Liqueurs & wine","Bottles & Cans","Draft (kegs)","Mixers & juices","Garnish","Pre-made batches"];
+var ix=I.map(function(x,i){return[x,i]});
+ix.sort(function(a,b){var oa=o.indexOf(a[0][2]),ob=o.indexOf(b[0][2]);return (oa-ob)||(oa<12?a[0][1].localeCompare(b[0][1]):a[1]-b[1])});
+I.length=0;ix.forEach(function(p){I.push(p[0])});
+})();
+var M={};I.forEach(function(x){M[x[0]]={id:x[0],name:x[1],cat:x[2],unit:x[3],size:x[4],sel:x[5]}});
+var D=[
+["Don Julio Pineapple Mint Margarita",{pchunk:1,mint:7,cane:.5,lime:1,citronge:.75,donjulio:1.5}],
+["Strawberry Basil Lemonade",{straw:.5,basil:4,sour:1.5,lemons:1}],
+["Spiked Strawberry Basil Lemonade",{straw:.5,basil:4,sour:1.5,lemons:1,titos:1.5}],
+["Spring Sangria – Glass",{b_sang:5,club:1}],
+["Spring Sangria – Carafe",{b_sang:14,limes:2,lemons:2,dberry:1,club:2}],
+["Absolut Screwdriver",{mandarin:1.5,oj:4}],
+["Bloody Mary – House",{skyy:1.5,zing:5}],
+["Bloody Mary – Tanteo Spicy",{tanteo:1.5,zing:5}],
+["Bloody Mary – Absolut Peppar",{peppar:1.5,zing:5}],
+["Bloody Mary – Tito’s Top",{titos:1.5,zing:5}],
+["Bulleit Old Fashioned",{cane:.25,bulleit:2}],
+["Manhattan – High West",{hw:2.5}],
+["Citrus Cabana – Pint",{b_cab:8}],
+["Golf Bag – Citrus Cabana",{b_cab:15}],
+["Golf Bag – Pineapple Punch",{b_pun:15}],
+["Golf Bag – TG Margarita",{b_tg:15}],
+["Marmosa",{prosecco:4,oj:3,moon:8}],
+["Margarita – 1800 Mango",{mango:.5,tres:1.5,cointreau:.5,t1800:1.5,limes:2}],
+["Margarita – Casamigos",{tres:3,gm:.5,casa:1.5,limes:1}],
+["Margarita – Casamigos Watermelon",{melon:1,tres:2,casa:1.5,limes:2}],
+["Margarita – Strawberry",{straw:.5,tres:2,cointreau:.5,cuervo:1.5,limes:2}],
+["Margarita – Topgolf, Frozen",{b_fro:10}],
+["Margarita – Topgolf, Batched",{b_roc:6,limes:1}],
+["Margarita – Topgolf",{tres:3,cointreau:.5,sauza:1.5,limes:1}],
+["Mimosa – Glass",{prosecco:4,oj:2}],
+["Build Your Mimosa (1 bottle + 18 oz juice)",{prosecco:25.4,oj:18}]
+];
+var SANG={name:"Topgolf Sangria (1X batch, 40 sangrias)",ing:{n_ruffino:128,n_deepeddyruby:34,n_aperol:9,peach:9,mango:9,sour:34,pine:17},yield:240};
+var st={q:{},sz:{},buf:0,sales:{},days:30,sp:30};
+try{var s=localStorage.getItem("barinv");if(s)st=JSON.parse(s)}catch(e){}
+st.sales=st.sales||{};st.days=st.days||30;st.sp=st.sp||30;st.snap=st.snap||{};st.cost=st.cost||{};st.rec=st.rec||{};st.par=st.par||{};st.barcodes=st.barcodes||{};st.wellOrder=st.wellOrder||[];st.countMode=st.countMode||'cat';st.loc=st.loc||{};st.hist=st.hist||[];st.log=st.log||[];st.purch=st.purch||0;applyMenu();seedDrinks();dropShots();seedPars();seedCosts();seedRecipes();seedBatches();st.log=st.log||[];st.purch=st.purch||0;
+function save(){try{localStorage.setItem("barinv",JSON.stringify(st))}catch(e){}}
+function isLiq(it){return it.unit==="btl"&&it.cat!=="Mixers & juices"}
+
+function locMap(id){
+  st.loc=st.loc||{};
+  if(!st.loc[id]||typeof st.loc[id]!=="object"){
+    // migrate old single total into cage (storage) if present
+    var old=parseFloat(st.q[id]);
+    st.loc[id]={};
+    LOCS.forEach(function(L){st.loc[id][L.id]=""});
+    if(old>0)st.loc[id].cage=old;
+  }
+  return st.loc[id];
+}
+function sumLoc(id){
+  var m=locMap(id),t=0;
+  LOCS.forEach(function(L){t+=(parseFloat(m[L.id])||0)});
+  return Math.round(t*1000)/1000;
+}
+function syncQ(id){
+  var t=sumLoc(id);
+  st.q[id]=t?t:"";
+  return t;
+}
+function av(id){var it=M[id],q=parseFloat(st.q[id])||0,s=it.sel?(st.sz[id]||it.size):it.size,a=q*s;if(isLiq(it))a=Math.max(0,a-(parseFloat(st.buf)||0));return a}
+function f1(n){return (Math.floor(n*10+1e-9)/10).toString()}
+function fu(id,n){var it=M[id];return f1(n)+" "+(it.unit==="btl"||it.unit==="keg"||it.unit==="oz"?"oz":it.unit==="limes"?"wedges":it.unit==="lemons"?"wedges":it.unit)}
+function nm(id){return M[id].name}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function countRow(id){
+var it=M[id];if(!it)return"";
+var u=it.unit==="btl"?"btl":it.unit==="ea"?"ea":it.unit==="keg"?"keg":it.unit;
+var m=locMap(id);
+var tot=sumLoc(id);
+var h='<div class="row loc-row" data-n="'+esc(it.name.toLowerCase())+'" data-id="'+id+'">';
+h+='<div class="n">'+esc(it.name)+'<small id="o_'+id+'"></small></div>';
+h+='<div class="loc-grid">';
+LOCS.forEach(function(L){
+  h+='<label class="loc-cell"><span>'+L.name+'</span><input type="number" inputmode="decimal" min="0" step="0.05" data-loc="'+id+'" data-lid="'+L.id+'" value="'+(m[L.id]!==undefined&&m[L.id]!==""?m[L.id]:"")+'" placeholder="0"></label>';
+});
+h+='</div>';
+h+='<div class="loc-total"><span class="mut">Total</span><b id="t_'+id+'">'+(tot||"0")+'</b> <span class="mut">'+u+'</span>';
+if(it.unit==="btl"||it.unit==="ea"||it.unit==="keg"){
+  h+=' <button type="button" class="sm" data-p="'+id+'" title="Add 1 to Cage">+1 Cage</button>';
+}
+if(it.sel){
+  h+=' <select data-s="'+id+'">';
+  (it.sel===2?KZ:SZ).forEach(function(z){h+='<option value="'+z[0]+'"'+((st.sz[id]||it.size)==z[0]?' selected':'')+'>'+z[1]+'</option>'});
+  h+='</select>';
+}
+h+='</div></div>';
+return h;
+}
+function buildCount(){
+st.wellOrder=st.wellOrder||[];
+st.countMode=st.countMode||"cat";
+var mode=st.countMode;
+var h='<div class="mode-bar">';
+h+='<button type="button" class="sm mode-btn'+(mode==="cat"?" on":"")+'" data-cmode="cat">By category</button>';
+h+='<button type="button" class="sm mode-btn'+(mode==="well"?" on":"")+'" data-cmode="well">Well order</button>';
+h+='<button type="button" class="sm mode-btn'+(mode==="edit"?" on":"")+'" data-cmode="edit">Edit well</button>';
+h+='</div>';
+h+='<input type="search" id="flt" placeholder="Search items…" style="width:100%;margin-bottom:10px">';
+h+='<div class="card"><b>Buffer per spirit/liqueur (oz)</b><div class="mut">Reserve held back from every bottle before counting servings.</div><input type="number" id="buf" min="0" step="0.5" value="'+(st.buf||0)+'"></div>';
+
+if(mode==="edit"){
+  h+='<div class="card"><h2>Well blueprint</h2><div class="mut">Put bottles in the same left-to-right order as your rail. Count will follow this line.</div>';
+  if(!st.wellOrder.length)h+='<div class="mut" style="margin-top:8px">Empty — add items below.</div>';
+  st.wellOrder.forEach(function(id,i){
+    var it=M[id];if(!it)return;
+    h+='<div class="row well-edit"><div class="n"><span class="well-num">'+(i+1)+'</span> '+esc(it.name)+'<small>'+esc(it.cat)+'</small></div>';
+    h+='<button type="button" class="sm" data-wup="'+i+'"'+(i===0?" disabled":"")+'>↑</button>';
+    h+='<button type="button" class="sm" data-wdn="'+i+'"'+(i===st.wellOrder.length-1?" disabled":"")+'>↓</button>';
+    h+='<button type="button" class="sm" data-wrm="'+i+'">✕</button></div>';
+  });
+  h+='</div>';
+  var inWell={};st.wellOrder.forEach(function(id){inWell[id]=1});
+  h+='<details open><summary>Add to well</summary>';
+  I.forEach(function(x){
+    if(inWell[x[0]])return;
+    if(x[2]==="Pre-made batches"||x[2]==="Garnish")return;
+    h+='<div class="row"><div class="n">'+esc(x[1])+'<small>'+esc(x[2])+'</small></div>';
+    h+='<button type="button" class="sm" data-wadd="'+x[0]+'">Add</button></div>';
+  });
+  h+='</details>';
+  h+='<button class="sm" id="wclear" style="margin-top:8px">Clear well order</button>';
+}else if(mode==="well"){
+  h+='<div class="card"><div class="mut">Counting in well order — walk the rail left to right.</div></div>';
+  if(!st.wellOrder.length){
+    h+='<div class="card"><div class="mut">No well blueprint yet. Tap <b>Edit well</b> and add bottles in the order they sit on the rail.</div></div>';
+  }else{
+    h+='<div class="card well-list">';
+    st.wellOrder.forEach(function(id,i){
+      if(!M[id])return;
+      h+='<div class="well-step"><span class="well-num">'+(i+1)+'</span></div>';
+      h+=countRow(id);
+    });
+    h+='</div>';
+  }
+  var inWell={};st.wellOrder.forEach(function(id){inWell[id]=1});
+  var extra=I.filter(function(x){return !inWell[x[0]]&&x[2]!=="Pre-made batches"});
+  if(extra.length){
+    h+='<details><summary>Not on the well ('+extra.length+')</summary>';
+    extra.forEach(function(x){h+=countRow(x[0])});
+    h+='</details>';
+  }
+}else{
+  var cats=[];I.forEach(function(x){if(cats.indexOf(x[2])<0)cats.push(x[2])});
+  cats.forEach(function(c,i){
+    h+='<details'+(i===0?' open':'')+'><summary>'+c+'</summary>';
+    I.filter(function(x){return x[2]===c}).forEach(function(x){h+=countRow(x[0])});
+    h+='</details>';
+  });
+}
+h+=parHtml()+'<button class="sm" id="clr">Clear all counts</button>';
+document.getElementById("v1").innerHTML=h;
+I.forEach(function(x){upd(x[0])});
+}
+function upd(id){
+  syncQ(id);
+  var e=document.getElementById("o_"+id);
+  if(e)e.textContent=(parseFloat(st.q[id])>0)?"= "+fu(id,av(id))+" usable":"";
+  var t=document.getElementById("t_"+id);
+  if(t)t.textContent=String(sumLoc(id)||0);
+}
+
+function calc(){
+var out=[];
+D.forEach(function(d){
+var min=Infinity,lim=null;
+var ids=Object.keys(d[1]),core=ids.filter(function(id){return M[id].cat!=="Garnish"});if(!core.length)core=ids;
+core.forEach(function(id){var r=av(id)/d[1][id];if(r<min){min=r;lim=id}});
+var n=Math.floor(min+1e-9),gm=Infinity,gl=null;
+ids.forEach(function(id){if(core.indexOf(id)<0){var r=av(id)/d[1][id];if(r<gm){gm=r;gl=id}}});
+out.push({name:d[0],ing:d[1],n:n,lim:lim,left:av(lim)-n*d[1][lim],gl:gl,gn:gl?Math.floor(gm+1e-9):null});
+});
+return out;
+}
+function render(){
+var R=calc(),any=I.some(function(x){return parseFloat(st.q[x[0]])>0}),h="";
+if(!any){document.getElementById("v2").innerHTML='<div class="card">Enter your counts on the Count tab first.</div>';return}
+var invVal=snapVal({q:st.q,sz:st.sz});
+var valCard='<div class="card"><h2>Inventory value</h2><div class="tg"><div>Current on-hand value</div><div class="b ok">'+money(invVal.v)+'</div></div>';
+if(invVal.miss)valCard+='<div class="mut wn">'+invVal.miss+' item(s) missing a cost – value is understated. Set costs on the COGS tab.</div>';
+valCard+='<div class="mut">Updates automatically from your counts + the costs on the COGS tab.</div></div>';
+
+h+=valCard;
+var feas=R.filter(function(r){return r.n>0}).sort(function(a,b){return b.n-a.n});
+var low=R.filter(function(r){return r.n<10});
+var zero=R.filter(function(r){return r.n===0});
+// limiting tally
+var tally={};low.forEach(function(r){(tally[r.lim]=tally[r.lim]||{n:0,short:0,drinks:[]});var t=tally[r.lim];t.n++;t.drinks.push(r.name);t.short=Math.max(t.short,20*r.ing[r.lim]-av(r.lim))});
+var tk=Object.keys(tally).sort(function(a,b){return tally[b].n-tally[a].n});
+// batch
+var bmin=Infinity,blim=null;Object.keys(SANG.ing).forEach(function(id){var r=av(id)/SANG.ing[id];if(r<bmin){bmin=r;blim=id}});
+// critical
+var crit=zero.length||bmin<1;
+if(zero.length)h+='<div class="card crit"><h2 class="bd">Critical: '+zero.length+' drink'+(zero.length>1?'s':'')+' at 0</h2><div class="mut">Blocked by '+tk.filter(function(k){return zero.some(function(z){return z.lim===k})}).map(nm).join(", ")+'.</div></div>';
+h+='<div class="card"><h2>A. Can make ('+feas.length+')</h2>';
+if(!feas.length)h+='<div class="mut">None.</div>';
+feas.forEach(function(r){h+='<div class="tg"><div><span class="b">'+esc(r.name)+'</span><br><span class="mut">Limit: '+esc(nm(r.lim))+' · '+fu(r.lim,r.left)+' left after</span>'+(r.gn!=null&&r.gn<r.n?'<br><span class="wn">Short on garnish: '+esc(nm(r.gl))+' (enough for '+r.gn+')</span>':'')+'</div><div class="b '+(r.n<10?'wn':'ok')+'">'+r.n+'</div></div>'});
+h+='<div class="mut" style="margin-top:8px">Servings round down. Shared ingredients are counted separately for each drink, so making more of one drink lowers the others.</div></div>';
+h+='<div class="card"><h2>B. Can’t make or limited (&lt;10)</h2>';
+if(!low.length)h+='<div class="mut">Everything has 10+ servings.</div>';
+low.sort(function(a,b){return a.n-b.n}).forEach(function(r){
+var sh=[];Object.keys(r.ing).forEach(function(id){var need=20*r.ing[id]-av(id);if(need>0)sh.push(nm(id)+" +"+fu(id,need))});
+h+='<div class="tg"><div><span class="b">'+esc(r.name)+'</span><br><span class="mut">For 20: '+esc(sh.join("; "))+'</span></div><div class="b '+(r.n?'wn':'bd')+'">'+r.n+'</div></div>'});
+h+='</div>';
+h+='<div class="card"><h2>C. Batch check</h2><div class="tg"><div><span class="b">'+SANG.name+'</span><br><span class="mut">Limit: '+esc(nm(blim))+'</span></div><div class="b '+(bmin>=1?'ok':'bd')+'">'+(Math.floor(bmin*100+1e-9)/100)+' batches</div></div>';
+if(bmin<1){var sh=[];Object.keys(SANG.ing).forEach(function(id){var need=SANG.ing[id]-av(id);if(need>0)sh.push(nm(id)+" short "+fu(id,need))});h+='<div class="mut">Short for a full batch: '+esc(sh.join("; "))+'. '+(bmin>=.5?'Half batch is possible.':'Buy the missing items or skip.')+'</div>'}
+else h+='<div class="mut">Enough for a full batch (about '+SANG.yield+' oz, 5 oz glass).</div>';
+h+='<div class="mut" style="margin-top:6px">Citrus Cabana, Pineapple Punch and Topgolf Margarita batches have no recipe in the file, so only the oz you entered as made are counted.</div></div>';
+var bh='';BATCHES.forEach(function(b){if(b.id==="b_sang")return;var mn=Infinity,lm=null;Object.keys(b.ing).forEach(function(id){var r=av(id)/b.ing[id];if(r<mn){mn=r;lm=id}});var sh=[];if(mn<1)Object.keys(b.ing).forEach(function(id){var nd=b.ing[id]-av(id);if(nd>0)sh.push(nm(id)+" +"+fu(id,nd))});
+bh+='<div class="tg"><div><span class="b">'+esc(b.name)+'</span><br><span class="mut">Limit: '+esc(nm(lm))+(sh.length?' · short: '+esc(sh.join("; ")):'')+'</span></div><div class="b '+(mn>=1?'ok':'bd')+'">'+(Math.floor(mn*100+1e-9)/100)+'</div></div>'});
+h+='<div class="card"><h2>C2. Other batches (full batches possible)</h2>'+bh+'<div class="mut" style="margin-top:6px">One full batch is the 1X recipe on the batch card. Water is not tracked.</div></div>';
+h+='<div class="card"><h2>D. Summary</h2><div class="tg"><div>Drinks you can offer</div><div class="b">'+feas.length+' of '+R.length+'</div></div>';
+h+='<div class="tg"><div>86 or mark limited</div><div class="r">'+(low.length?esc(low.map(function(r){return r.name+" ("+r.n+")"}).join(", ")):"None")+'</div></div>';
+h+='<div class="b" style="margin-top:8px">Top limiting ingredients / buy list</div>';
+if(!tk.length)h+='<div class="mut">None below 10 servings.</div>';
+tk.forEach(function(k){var t=tally[k];h+='<div class="tg"><div>'+esc(nm(k))+'<br><span class="mut">Blocks '+t.n+': '+esc(t.drinks.slice(0,3).join(", "))+(t.n>3?'…':'')+'</span></div><div class="r">+'+fu(k,Math.max(0,t.short))+'<br>for 20 each</div></div>'});
+h+='</div>';
+var pr=[],hp=false;I.forEach(function(x){var p=parseFloat(st.par[x[0]]),q=parseFloat(st.q[x[0]])||0;if(p>0){hp=true;if(q<p)pr.push([x[0],p-q])}});
+if(hp){
+var vendOrder=["Spirits","Tequila","Vodka","Whiskey","Gin","Rum","Scotch","Cognac","Cordials","Liqueurs & wine","Bottles & Cans","Draft (kegs)","Mixers & juices","Garnish","Pre-made batches","Other spirits"];
+var byCat={};
+pr.forEach(function(r){var it=M[r[0]],c=it.cat||"Other";byCat[c]=byCat[c]||[];byCat[c].push(r)});
+var lines=[];
+h+='<div class="card"><h2>Order to par</h2>';
+if(!pr.length)h+='<div class="mut">Everything is at or above par.</div>';
+else{
+h+='<p style="margin:0 0 8px"><button class="sm" id="copyOrder">Copy order list</button></p>';
+vendOrder.forEach(function(c){if(!byCat[c]||!byCat[c].length)return;
+h+='<div class="b" style="margin-top:10px;color:var(--ac)">'+esc(c)+'</div>';
+lines.push(c.toUpperCase());
+byCat[c].sort(function(a,b){return b[1]-a[1]}).forEach(function(r){
+var it=M[r[0]],qty;
+if(it.cat==="Bottles & Cans"){qty=Math.ceil(r[1]-1e-9)+" ("+Math.ceil(r[1]/36-1e-9)+" cs)"}
+else if(it.unit==="btl"||it.unit==="keg"){qty=Math.ceil(r[1]-1e-9)+(it.unit==="keg"?" keg":" btl")}
+else{qty=f1(r[1])+" "+it.unit}
+h+='<div class="tg"><div>'+esc(it.name)+'</div><div class="r b">+'+qty+'</div></div>';
+lines.push("• "+it.name+"  +"+qty);
+});
+lines.push("");
+});
+h+='<textarea id="orderTxt" hidden>'+esc(lines.join("\n"))+'</textarea>';
+}
+h+='</div>'}
+document.getElementById("v2").innerHTML=h;
+}
+document.addEventListener("input",function(e){
+var t=e.target;
+if(t.id==="buf"){st.buf=t.value;save();return}
+if(t.id==="days"||t.id==="sp"){st[t.id]=parseFloat(t.value)||30;save();salesRes();return}
+if(t.dataset.d!==undefined){st.sales[t.dataset.d]=t.value;save();salesRes();return}
+if(t.dataset.c){st.cost[t.dataset.c]=t.value;save();cogsRes();return}
+if(t.id==="purch"){st.purch=parseFloat(t.value)||0;save();cogsRes();return}
+if(t.dataset.pr){st.par[t.dataset.pr]=t.value;save();return}
+if(t.id==="mn"){edit.name=t.value;return}
+if(t.dataset.mi!==undefined){edit.ing[t.dataset.mi][0]=t.value;var ue=document.getElementById("mu"+t.dataset.mi);if(ue)ue.textContent=ulab(t.value);return}
+if(t.dataset.ma!==undefined){edit.ing[t.dataset.ma][1]=t.value;return}
+if(t.dataset.r){st.rec[t.dataset.r]=t.value;save();varRes();return}
+if(t.id==="flt"){var fv=t.value.toLowerCase();document.querySelectorAll("#v1 .row[data-n]").forEach(function(r){r.style.display=r.dataset.n.indexOf(fv)>=0?"":"none"});if(fv)document.querySelectorAll("#v1 details").forEach(function(d){d.open=true});return}
+if(t.dataset.q){st.q[t.dataset.q]=t.value;save();upd(t.dataset.q)}
+if(t.dataset.loc&&t.dataset.lid){var lm=locMap(t.dataset.loc);lm[t.dataset.lid]=t.value;syncQ(t.dataset.loc);save();upd(t.dataset.loc)}
+else if(t.dataset.s){st.sz[t.dataset.s]=parseFloat(t.value);save();upd(t.dataset.s)}
+});
+document.addEventListener("click",function(e){
+if(e.target.id==="clr"){st.q={};st.loc={};save();buildCount()}
+if(e.target.dataset&&e.target.dataset.cmode){st.countMode=e.target.dataset.cmode;save();buildCount();return}
+if(e.target.dataset&&e.target.dataset.wadd){st.wellOrder=st.wellOrder||[];st.wellOrder.push(e.target.dataset.wadd);save();buildCount();return}
+if(e.target.dataset&&e.target.dataset.wrm!==undefined){st.wellOrder.splice(+e.target.dataset.wrm,1);save();buildCount();return}
+if(e.target.dataset&&e.target.dataset.wup!==undefined){var i=+e.target.dataset.wup;if(i>0){var t=st.wellOrder[i-1];st.wellOrder[i-1]=st.wellOrder[i];st.wellOrder[i]=t;save();buildCount()}return}
+if(e.target.dataset&&e.target.dataset.wdn!==undefined){var j=+e.target.dataset.wdn;if(j<st.wellOrder.length-1){var u=st.wellOrder[j+1];st.wellOrder[j+1]=st.wellOrder[j];st.wellOrder[j]=u;save();buildCount()}return}
+if(e.target.id==="wclear"){st.wellOrder=[];save();buildCount();return}
+if(e.target.id==="copyOrder"){var ta=document.getElementById("orderTxt");if(ta){ta.hidden=false;ta.select();try{navigator.clipboard.writeText(ta.value).then(function(){e.target.textContent="Copied!";setTimeout(function(){e.target.textContent="Copy order list"},1500)},function(){e.target.textContent="Select & copy below"})}catch(x){e.target.textContent="Select & copy below"};ta.hidden=true}}
+});
+function tab(n){[1,2,3,4,5].forEach(function(k){document.getElementById("v"+k).hidden=n!==k;document.getElementById("t"+k).className=n===k?"on":""});if(n===2)render();if(n===3)buildSales();if(n===4)buildCogs();if(n===5)buildMenu();window.scrollTo(0,0)}
+[1,2,3,4,5].forEach(function(k){document.getElementById("t"+k).onclick=function(){tab(k)}});
+function buildSales(){
+var h='<div class="card"><b>Last month’s sales</b><div class="mut">Upload a CSV with item name and quantity sold (quantity = last number on each row), or type units below. Rows are matched to your drinks by name.</div><p><input type="file" id="csv" accept=".csv,.txt,text/csv"></p><div id="um" class="mut"></div>';
+h+='<div class="row" style="padding-left:0"><div class="n">Sales period (days)</div><input type="number" id="sp" min="1" value="'+st.sp+'"></div><div class="row" style="padding-left:0"><div class="n">Order to cover (days)</div><input type="number" id="days" min="1" value="'+st.days+'"></div><button class="sm" id="clrs">Clear sales</button></div>';
+h+='<details><summary>Units sold per drink</summary>';
+D.forEach(function(d,i){h+='<div class="row"><div class="n">'+esc(d[0])+'</div><input type="number" min="0" step="1" inputmode="numeric" data-d="'+i+'" value="'+(st.sales[i]||"")+'" placeholder="0"></div>'});
+h+='</details><div id="sr"></div>';
+document.getElementById("v3").innerHTML=h;salesRes();
+}
+function wd(s){return s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(x){return x.length>2})}
+function matchDrink(name){var a=wd(name),best=-1,bs=0;D.forEach(function(d,i){var b=wd(d[0]),sh=a.filter(function(x){return b.indexOf(x)>=0}).length,u=a.length+b.length-sh,sc=u?sh/u:0;if(sc>bs){bs=sc;best=i}});return bs>=0.5?best:-1}
+function importCsv(txt){
+st.sales={};var un=[],ok=0;
+txt.split(/\r?\n/).forEach(function(l){
+var c=(l.match(/("[^"]*"|[^,\t;]+)/g)||[]).map(function(x){return x.replace(/^"|"$/g,"").trim()});
+if(c.length<2)return;
+var q=NaN;for(var k=c.length-1;k>=0;k--){if(/^[\d.,$\s-]+$/.test(c[k])&&c[k]){q=parseFloat(c[k].replace(/[$,]/g,""));c.splice(k,1);break}}
+var name=c.filter(function(x){return x&&isNaN(parseFloat(x))})[0];
+if(isNaN(q)||!name)return;
+var m=matchDrink(name);
+if(m<0)un.push(name+" ("+q+")");else{st.sales[m]=(st.sales[m]||0)+q;ok++}
+});
+save();buildSales();
+document.getElementById("um").textContent="Matched "+ok+" rows."+(un.length?" Unmatched, add by hand if they are on your menu: "+un.join("; "):"");
+}
+function salesRes(){
+var el=document.getElementById("sr");if(!el)return;
+var tot=0,rows=[],use={};
+D.forEach(function(d,i){var n=parseFloat(st.sales[i])||0;if(n>0){rows.push([d[0],n]);tot+=n;Object.keys(d[1]).forEach(function(id){use[id]=(use[id]||0)+n*d[1][id]})}});
+if(!tot){el.innerHTML="";return}
+use=expand(use);
+rows.sort(function(a,b){return b[1]-a[1]});
+var h='<div class="card"><h2>What sells ('+tot+' drinks)</h2>';
+rows.slice(0,12).forEach(function(r,i){h+='<div class="tg"><div>'+(i+1)+'. '+esc(r[0])+'</div><div class="r"><span class="b">'+r[1]+'</span> · '+(Math.floor(r[1]/tot*1000)/10)+'%</div></div>'});
+h+='</div>';
+var L=Object.keys(use).map(function(id){var pd=use[id]/st.sp,have=av(id),cover=pd>0?have/pd:Infinity,need=pd*st.days,sh=Math.max(0,need-have);return{id:id,used:use[id],cover:cover,sh:sh}}).sort(function(a,b){return a.cover-b.cover});
+h+='<div class="card"><h2>What to order (cover '+st.days+' days)</h2>';
+L.forEach(function(r){var it=M[r.id],o;
+if(r.sh<=0)o='<span class="ok">OK</span>';
+else if(it.cat==="Bottles & Cans"){o='<span class="b '+(r.cover<7?'bd':'wn')+'">+'+Math.ceil(r.sh/36)+' cs</span>'}
+else if(it.unit==="btl"||it.unit==="keg"){var s=st.sz[r.id]||it.size;o='<span class="b '+(r.cover<7?'bd':'wn')+'">+'+Math.ceil(r.sh/s)+(it.unit==="keg"?' keg':' btl')+'</span>'}
+else o='<span class="b '+(r.cover<7?'bd':'wn')+'">+'+fu(r.id,r.sh)+'</span>';
+h+='<div class="tg"><div>'+esc(it.name)+'<br><span class="mut">Used '+fu(r.id,r.used)+' · '+(r.cover===Infinity?'':f1(r.cover)+' days on hand')+'</span></div><div class="r">'+o+'</div></div>'});
+h+='<div class="mut" style="margin-top:8px">Compares usage rate with the counts on the Count tab (buffer held back). Bottles are rounded up for ordering. Sangria batch use is split into its ingredients.</div></div>';
+el.innerHTML=h;
+}
+document.addEventListener("change",function(e){if(e.target.id==="csv"&&e.target.files[0]){var r=new FileReader();r.onload=function(){importCsv(r.result)};r.readAsText(e.target.files[0])}});
+document.addEventListener("click",function(e){if(e.target.id==="clrs"){st.sales={};save();buildSales()}});
+function money(n){return (n<0?"-":"")+"$"+Math.abs(Math.round(n*100)/100).toFixed(2)}
+function hasCost(id){return st.cost[id]!==undefined&&st.cost[id]!==""}
+function snapVal(s){var v=0,miss=0,bc={};I.forEach(function(x){var id=x[0],q=parseFloat(s.q[id])||0;if(q>0){if(hasCost(id)){var a=q*(parseFloat(st.cost[id])||0);v+=a;bc[x[2]]=(bc[x[2]]||0)+a}else miss++}});return{v:v,miss:miss,bc:bc}}
+function cpb(id){var it=M[id],s=it.sel?(st.sz[id]||it.size):it.size;return (parseFloat(st.cost[id])||0)/s}
+function dcost(i){var c=0,d=D[i][1];Object.keys(d).forEach(function(id){c+=d[id]*cpb(id)});return c}
+function buildCogs(){
+var h='<div class="card"><h2>Period inventory</h2><div class="mut">Costs are pre-filled with estimates — edit any that don’t match your invoices. Then: count → save BEGINNING → work the period → count again → save ENDING → enter purchases $. COGS calculates automatically.</div><p><button class="sm" id="snapB">Save count as BEGINNING</button> <button class="sm" id="snapE">Save count as ENDING</button></p><p><button class="sm" id="snapR">Start new period (ending becomes beginning)</button></p>';
+h+='<div class="row" style="padding-left:0"><div class="n">Purchases this period ($)</div><input type="number" id="purch" min="0" step="0.01" value="'+(st.purch||"")+'" placeholder="$"></div></div><div id="cr"></div><div id="vr"></div>'+extraHtml()+'';
+h+='<details><summary>Item costs</summary><div class="row"><div class="mut">Price per bottle, per oz, per lime or lemon, or per leaf or piece, matching the unit on the Count tab.</div></div>';
+I.forEach(function(x){var id=x[0],it=M[id],u=it.unit==="btl"?"per bottle":"per "+(it.unit==="limes"?"lime":it.unit==="lemons"?"lemon":it.unit==="leaves"?"leaf":it.unit==="pieces"?"piece":it.unit==="keg"?"keg":it.unit==="ea"?"unit":"oz");h+='<div class="row"><div class="n">'+esc(it.name)+'<small>'+u+'</small></div><input type="number" min="0" step="0.01" inputmode="decimal" data-c="'+id+'" value="'+(st.cost[id]===undefined?"":st.cost[id])+'" placeholder="$"></div>'});
+h+='</details>';
+h+='<div class="card"><h2>Waste, comp and spill log</h2><div class="row" style="padding-left:0;border:0"><select id="wd" style="flex:1;max-width:none">';
+D.forEach(function(d,i){h+='<option value="'+i+'">'+esc(d[0])+'</option>'});
+h+='</select></div><div class="row" style="padding-left:0"><input type="number" id="wn" min="1" step="1" value="1" style="width:60px"><select id="wr"><option>Waste</option><option>Comp</option><option>Spill</option><option>Remake</option></select><button class="sm" id="wadd">Add</button></div><div id="lg"></div></div>';
+document.getElementById("v4").innerHTML=h;cogsRes();
+}
+function cogsRes(){
+var el=document.getElementById("cr");if(!el)return;
+var b=st.snap.begin,e=st.snap.end,h='<div class="card"><h2>Period COGS</h2>';
+var bv=b?snapVal(b):null,ev=e?snapVal(e):null;
+h+='<div class="tg"><div>Beginning inventory'+(b?'<br><span class="mut">'+b.date+'</span>':'')+'</div><div class="b">'+(b?money(bv.v):'not saved')+'</div></div>';
+h+='<div class="tg"><div>+ Purchases</div><div class="b">'+money(st.purch||0)+'</div></div>';
+h+='<div class="tg"><div>− Ending inventory'+(e?'<br><span class="mut">'+e.date+'</span>':'')+'</div><div class="b">'+(e?money(ev.v):'not saved')+'</div></div>';
+if(b&&e){var cg=bv.v+(st.purch||0)-ev.v;h+='<div class="tg"><div class="b">COGS</div><div class="b '+(cg<0?'bd':'ok')+'">'+money(cg)+'</div></div>';
+var mi=bv.miss+ev.miss;if(mi)h+='<div class="mut wn">'+mi+' counted item(s) have no cost entered, so inventory value is understated.</div>';
+if(cg<0)h+='<div class="mut bd">Negative COGS usually means purchases are missing or a count is off.</div>';
+var cats=Object.keys(Object.assign({},bv.bc,ev.bc));h+='<div class="b" style="margin-top:8px">By category (begin → end)</div>';
+cats.forEach(function(c){h+='<div class="tg"><div>'+c+'</div><div class="r">'+money(bv.bc[c]||0)+' → '+money(ev.bc[c]||0)+'</div></div>'})}
+else h+='<div class="mut" style="margin-top:6px">Save a beginning and an ending count to see COGS. Values use the item costs below.</div>';
+h+='</div>';el.innerHTML=h;varRes();histRes();
+var L=document.getElementById("lg");if(!L)return;
+var tot={},ing={},grand=0,gu=0;
+st.log.forEach(function(x){var c=x.n*dcost(x.d);tot[x.r]=tot[x.r]||{n:0,c:0};tot[x.r].n+=x.n;tot[x.r].c+=c;grand+=c;gu+=x.n;Object.keys(D[x.d][1]).forEach(function(id){ing[id]=(ing[id]||0)+x.n*D[x.d][1][id]})});
+var g='';
+if(st.log.length){g+='<div class="tg"><div class="b">Total lost ('+gu+' drinks)</div><div class="b bd">'+money(grand)+'</div></div>';
+Object.keys(tot).forEach(function(r){g+='<div class="tg"><div>'+r+'</div><div class="r">'+tot[r].n+' · '+money(tot[r].c)+'</div></div>'});
+g+='<div class="b" style="margin-top:8px">Most product lost</div>';
+Object.keys(ing).sort(function(a,b){return ing[b]-ing[a]}).slice(0,5).forEach(function(id){g+='<div class="tg"><div>'+esc(nm(id))+'</div><div class="r">'+fu(id,ing[id])+'</div></div>'});
+g+='<div class="b" style="margin-top:8px">Recent</div>';
+st.log.slice(-15).reverse().forEach(function(x){var i=st.log.indexOf(x);g+='<div class="tg"><div>'+x.n+' × '+esc(D[x.d][0])+'<br><span class="mut">'+x.r+' · '+new Date(x.t).toLocaleDateString(undefined,{month:"short",day:"numeric"})+'</span></div><div class="r">'+money(x.n*dcost(x.d))+' <button class="sm" data-del="'+i+'">✕</button></div></div>'})}
+else g='<div class="mut">No entries yet.</div>';
+L.innerHTML=g;
+}
+document.addEventListener("click",function(e){var t=e.target,k=t.id;
+if(k==="snapB"||k==="snapE"){st.snap[k==="snapB"?"begin":"end"]={date:new Date().toLocaleDateString(),q:clone(st.q),sz:clone(st.sz)};save();cogsRes()}
+if(k==="snapR"){if(st.snap.end){st.snap.begin=st.snap.end;delete st.snap.end;st.purch=0;document.getElementById("purch").value="";save();cogsRes()}}
+if(k==="wadd"){var n=parseFloat(document.getElementById("wn").value)||0;if(n>0){st.log.push({t:Date.now(),d:parseInt(document.getElementById("wd").value,10),n:n,r:document.getElementById("wr").value});save();cogsRes()}}
+if(t.dataset&&t.dataset.del!==undefined){st.log.splice(parseInt(t.dataset.del,10),1);save();cogsRes()}
+});
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function sizeOf(id){var it=M[id];return it.sel?(st.sz[id]||it.size):it.size}
+function ozOf(s,id){var it=M[id],q=parseFloat(s.q[id])||0,z=it.sel?((s.sz&&s.sz[id])||st.sz[id]||it.size):it.size;return q*z}
+function useOf(list){var u={};list.forEach(function(p){var d=D[p[0]][1];Object.keys(d).forEach(function(id){u[id]=(u[id]||0)+p[1]*d[id]})});return expand(u)}
+function parHtml(){var h='<details><summary>Par levels (target on hand)</summary><div class="row"><div class="mut">Same unit as the Count tab. Items below par show up under Order to par on Results.</div></div>';I.forEach(function(x){h+='<div class="row"><div class="n">'+esc(x[1])+'</div><input type="number" min="0" step="0.1" inputmode="decimal" data-pr="'+x[0]+'" value="'+(st.par[x[0]]===undefined?"":st.par[x[0]])+'" placeholder="par"></div>'});return h+'</details>'}
+function extraHtml(){
+var h='<details><summary>Received this period (for variance)</summary><div class="row"><div class="mut">Units delivered since the beginning count, in the Count tab unit (bottles, oz, limes).</div></div>';
+I.forEach(function(x){if(x[2]!=="Pre-made batches")h+='<div class="row"><div class="n">'+esc(x[1])+'</div><input type="number" min="0" step="0.1" inputmode="decimal" data-r="'+x[0]+'" value="'+(st.rec[x[0]]===undefined?"":st.rec[x[0]])+'" placeholder="0"></div>'});
+h+='</details><div id="hl"></div>';
+h+='<div class="card"><h2>Backup</h2><div class="mut">Your data lives only in this browser. Copy a backup into your notes or an email to yourself, and paste it back here to restore.</div><p><button class="sm" id="bkc">Copy backup</button> <button class="sm" id="bkr">Restore from pasted backup</button></p><textarea id="bk" rows="4" style="width:100%" placeholder="Backup text shows here. To restore, paste a backup here."></textarea><div id="bkm" class="mut"></div></div>';
+return h}
+function varRes(){
+var el=document.getElementById("vr");if(!el)return;
+var b=st.snap.begin,e=st.snap.end,sl=Object.keys(st.sales).map(function(i){return[+i,parseFloat(st.sales[i])||0]}).filter(function(p){return p[1]>0});
+if(!(b&&e)||!sl.length){el.innerHTML='<div class="card"><h2>Variance</h2><div class="mut">Needs a beginning and ending count above, plus that period’s sales on the Sales tab. Enter what you received below for the most accurate result.</div></div>';return}
+var us=useOf(sl),ul=useOf(st.log.map(function(x){return[x.d,x.n]})),R=[],over=0;
+I.forEach(function(x){var id=x[0];if(x[2]==="Pre-made batches")return;var act=ozOf(b,id)+(parseFloat(st.rec[id])||0)*sizeOf(id)-ozOf(e,id),exp=(us[id]||0)+(ul[id]||0);if(act===0&&exp===0)return;var v=act-exp,c=v*cpb(id);R.push({id:id,act:act,exp:exp,v:v,c:c});if(v>0)over+=c});
+R.sort(function(a,b){return (Math.abs(b.c)||Math.abs(b.v)/1000)-(Math.abs(a.c)||Math.abs(a.v)/1000)});
+var h='<div class="card"><h2>Variance</h2><div class="tg"><div class="b">Unaccounted loss (over only)</div><div class="b bd">'+money(over)+'</div></div>';
+R.slice(0,15).forEach(function(r){var pc=r.exp>0?r.v/r.exp*100:null,bad=r.v>0&&pc!==null&&pc>10,cl=bad?'bd':(r.v<0&&pc!==null&&pc<-10?'wn':'');
+h+='<div class="tg"><div>'+esc(nm(r.id))+'<br><span class="mut">Used '+fu(r.id,r.act)+' · expected '+fu(r.id,r.exp)+'</span></div><div class="r '+cl+'"><span class="b">'+(r.v<0?'−':'+')+fu(r.id,Math.abs(r.v))+'</span><br>'+(pc===null?'':f1(Math.abs(pc))+'% ')+(hasCost(r.id)?money(r.c):'')+'</div></div>'});
+h+='<div class="mut" style="margin-top:8px">Used = beginning + received − ending. Expected = sales + logged waste and comps. Plus means more used than sales explain: over-pouring, unrung drinks or theft. Minus means less used: missing sales, a miscount or unentered deliveries. Batches made in advance are not tracked.</div></div>';
+el.innerHTML=h;
+}
+function histRes(){
+var el=document.getElementById("hl");if(!el)return;
+var h='<div class="card"><h2>Count history</h2><button class="sm" id="hsave">Save current count to history</button>';
+if(!st.hist.length)h+='<div class="mut" style="margin-top:6px">No saved counts yet.</div>';
+for(var i=st.hist.length-1;i>=0;i--){var x=st.hist[i],v=snapVal(x).v,pv=i>0?snapVal(st.hist[i-1]).v:null,dl=pv===null?'':' · '+(v-pv<0?'−':'+')+money(Math.abs(v-pv));
+h+='<div class="tg"><div>'+esc(x.date)+'<br><span class="mut">'+money(v)+dl+'</span></div><div class="r"><button class="sm" data-hb="'+i+'">Begin</button> <button class="sm" data-he="'+i+'">End</button> <button class="sm" data-hd="'+i+'">✕</button></div></div>'}
+h+='</div>';el.innerHTML=h;
+}
+function bkmsg(t){var m=document.getElementById("bkm");if(m)m.textContent=t}
+document.addEventListener("click",function(e){var t=e.target,k=t.id,d=t.dataset||{};
+if(d.p){var lm=locMap(d.p);lm.cage=Math.round(((parseFloat(lm.cage)||0)+1)*100)/100;syncQ(d.p);save();upd(d.p);var inp=document.querySelector('[data-loc="'+d.p+'"][data-lid="cage"]');if(inp)inp.value=lm.cage}
+if(k==="hsave"){st.hist.push({date:new Date().toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),q:clone(st.q),sz:clone(st.sz)});if(st.hist.length>24)st.hist.shift();save();histRes()}
+if(d.hb!==undefined||d.he!==undefined){var isb=d.hb!==undefined,x=st.hist[isb?d.hb:d.he];if(x){st.snap[isb?"begin":"end"]={date:x.date,q:clone(x.q),sz:clone(x.sz)};save();cogsRes()}}
+if(d.hd!==undefined){st.hist.splice(+d.hd,1);save();histRes()}
+if(k==="bkc"){var j=JSON.stringify(st),ta=document.getElementById("bk");ta.value=j;ta.select();try{navigator.clipboard.writeText(j).then(function(){bkmsg("Copied. Paste it somewhere safe.")},function(){bkmsg("Select the text above and copy it.")})}catch(x){bkmsg("Select the text above and copy it.")}}
+if(k==="bkr"){try{var o=JSON.parse(document.getElementById("bk").value);if(!o||typeof o!=="object"||!o.q)throw 0;st=Object.assign({q:{},sz:{},buf:0,sales:{},days:30,sp:30,snap:{},cost:{},log:[],purch:0,rec:{},par:{},barcodes:{},wellOrder:[],countMode:'cat',loc:{},hist:[]},o);applyMenu();save();buildCount();buildCogs();bkmsg("Restored.")}catch(x){bkmsg("That isn’t a valid backup.")}}
+});
+document.addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.t&&t.value){var id=t.dataset.t,lm=locMap(id);lm.cage=Math.round(((parseFloat(lm.cage)||0)+parseFloat(t.value))*100)/100;syncQ(id);t.value="";save();upd(id);var inp=document.querySelector('[data-loc="'+id+'"][data-lid="cage"]');if(inp)inp.value=lm.cage}});
+var edit=null,delArm=false;
+function applyMenu(){if(st.drinks&&st.drinks.length)D=st.drinks;(st.items||[]).forEach(function(x){if(!M[x[0]]){I.push(x);M[x[0]]={id:x[0],name:x[1],cat:x[2],unit:x[3],size:x[4],sel:x[5]}}});sortI()}
+function ulab(id){var u=M[id].unit;return u==="limes"||u==="lemons"?"wedges":(u==="btl"||u==="oz"||u==="keg")?"oz":u}
+function iopts(sel){var h='',c=null;I.forEach(function(x){if(x[2]!==c){if(c!==null)h+='</optgroup>';c=x[2];h+='<optgroup label="'+c+'">'}h+='<option value="'+x[0]+'"'+(x[0]===sel?' selected':'')+'>'+esc(x[1])+'</option>'});return h+'</optgroup>'}
+function mm(t){var e=document.getElementById("mm");if(e)e.textContent=t}
+function buildMenu(){
+var h='';
+if(edit){
+h+='<div class="card"><h2>'+(edit.i<0?'New cocktail':'Edit cocktail')+'</h2><input id="mn" type="text" value="'+esc(edit.name)+'" placeholder="Cocktail name" style="width:100%;margin-bottom:8px">';
+edit.ing.forEach(function(p,k){h+='<div class="row" style="padding-left:0"><select data-mi="'+k+'" style="flex:1;max-width:none">'+iopts(p[0])+'</select><input type="number" data-ma="'+k+'" min="0" step="0.05" inputmode="decimal" value="'+esc(p[1])+'" placeholder="amt" style="width:76px"><span class="mut" id="mu'+k+'">'+ulab(p[0])+'</span><button class="sm" data-mr="'+k+'">✕</button></div>'});
+h+='<p><button class="sm" id="mai">+ Add ingredient</button></p><div class="mut">Amounts are in oz for liquids, wedges for lime and lemon, and a count for leaves and pieces. A dash is about 0.03 oz.</div><p><button class="sm" id="msv">Save</button> <button class="sm" id="mcn">Cancel</button>'+(edit.i>=0?' <button class="sm" id="mdp">Duplicate</button> <button class="sm" id="mdl">'+(delArm?'Tap again to delete':'Delete')+'</button>':'')+'</p><div id="mm" class="mut"></div></div>';
+}else{
+h+='<button class="sm" id="mnew" style="width:100%;margin-bottom:10px">+ New cocktail</button><div class="card"><h2>Cocktails ('+D.length+')</h2>';
+D.forEach(function(d,i){var n=Object.keys(d[1]).length,c=dcost(i);h+='<div class="tg" data-me="'+i+'" style="cursor:pointer"><div><span class="b">'+esc(d[0])+'</span><br><span class="mut">'+n+' ingredient'+(n>1?'s':'')+(c>0?' · cost '+money(c):'')+'</span></div><div class="r">›</div></div>'});
+h+='</div><div class="card"><h2>Add a new ingredient</h2><textarea id="ni" rows="3" placeholder="One name per line, or separate with commas" style="width:100%;margin-bottom:8px"></textarea><select id="nt" style="max-width:none;width:100%"><option value="s">Spirit (bottle)</option><option value="l">Liqueur or wine (bottle)</option><option value="m">Mixer or juice (oz)</option><option value="b">Beer – bottle or can (each)</option><option value="k">Beer – draft keg</option><option value="g">Garnish or other (each)</option></select><p><button class="sm" id="nadd">Add ingredient</button></p><div id="mm" class="mut"></div></div>';
+}
+document.getElementById("v5").innerHTML=h;
+}
+document.addEventListener("click",function(e){var t=e.target,k=t.id,d=t.dataset||{},c=t.closest?t.closest("[data-me]"):null;
+if(c){var i=+c.dataset.me;edit={i:i,name:D[i][0],ing:Object.keys(D[i][1]).map(function(id){return[id,D[i][1][id]]})};delArm=false;buildMenu();return}
+if(k==="mnew"){edit={i:-1,name:"",ing:[[I[0][0],""]]};delArm=false;buildMenu();return}
+if(k==="mai"){edit.ing.push([I[0][0],""]);buildMenu();return}
+if(d.mr!==undefined){edit.ing.splice(+d.mr,1);buildMenu();return}
+if(k==="mcn"){edit=null;delArm=false;buildMenu();return}
+if(k==="mdp"){edit={i:-1,name:edit.name+" (copy)",ing:clone(edit.ing)};buildMenu();return}
+if(k==="msv"){var nmv=edit.name.trim(),ob={};edit.ing.forEach(function(p){var a=parseFloat(p[1]);if(a>0)ob[p[0]]=(ob[p[0]]||0)+a});
+if(!nmv){mm("Give the cocktail a name.");return}if(!Object.keys(ob).length){mm("Add at least one ingredient with an amount.");return}
+if(!st.drinks)st.drinks=D;if(edit.i<0)D.push([nmv,ob]);else D[edit.i]=[nmv,ob];
+save();edit=null;buildMenu();return}
+if(k==="mdl"){if(!delArm){delArm=true;buildMenu();return}
+var x=edit.i;if(!st.drinks)st.drinks=D;D.splice(x,1);var ns={};Object.keys(st.sales).forEach(function(q){var n=+q;if(n<x)ns[n]=st.sales[q];else if(n>x)ns[n-1]=st.sales[q]});st.sales=ns;st.log=st.log.filter(function(l){return l.d!==x}).map(function(l){if(l.d>x)l.d--;return l});
+save();edit=null;delArm=false;buildMenu();return}
+if(k==="nadd"){var names=document.getElementById("ni").value.split(/[\n,]+/).map(function(s){return s.trim()}).filter(Boolean);if(!names.length){mm("Type at least one name.");return}
+var ty=document.getElementById("nt").value;st.items=st.items||[];if(!st.drinks)st.drinks=D;
+names.forEach(function(nn,j){var id="c"+Date.now()+j,it=ty==="s"?[id,nn,"Other spirits","btl",25.4,1]:ty==="l"?[id,nn,"Liqueurs & wine","btl",25.4,1]:ty==="m"?[id,nn,"Mixers & juices","oz",1,0]:ty==="b"?[id,nn,"Bottles & Cans","ea",1,0]:ty==="k"?[id,nn,"Draft (kegs)","keg",661,2]:[id,nn,"Garnish","ea",1,0];
+st.items.push(it);I.push(it);M[id]={id:id,name:nn,cat:it[2],unit:it[3],size:it[4],sel:it[5]};
+if(ty==="b"){var o1={};o1[id]=1;D.push([nn,o1])}
+if(ty==="k"){[["Pint (16 oz)",16],["22 oz",22],["Pitcher (60 oz)",60]].forEach(function(p){var o2={};o2[id]=p[1];D.push([nn+" \u2013 "+p[0],o2])})}});
+sortI();save();buildCount();buildMenu();mm(names.length+" added. Find "+(names.length>1?"them":"it")+" on the Count tab."+(ty==="b"||ty==="k"?" Beer drinks were added to the Menu for sales tracking.":""))}
+});
+function sortI(){var o=["Cognac","Cordials","Gin","Rum","Scotch","Tequila","Vodka","Whiskey","Other spirits","Liqueurs & wine","Bottles & Cans","Draft (kegs)","Mixers & juices","Garnish","Pre-made batches"];var ix=I.map(function(x,i){return[x,i]});ix.sort(function(a,b){var oa=o.indexOf(a[0][2]),ob=o.indexOf(b[0][2]);if(oa<0)oa=99;if(ob<0)ob=99;return (oa-ob)||(oa<12?a[0][1].localeCompare(b[0][1]):a[1]-b[1])});I.length=0;ix.forEach(function(p){I.push(p[0])})}
+function seedDrinks(){
+if(st.seed>=1)return;
+var L={};I.forEach(function(x){L[nrm(x[1])]=x[0]});
+var list=[];
+DRAFTS.forEach(function(n){var id=n==="Blue Moon Belgian White"?"moon":"n_"+nrm(n+" draft"),o={};o[id]=22;list.push([n+" \u2013 22 oz",o])});
+CANS.forEach(function(p){var o={};o["n_"+nrm(p[0]+p[1])]=1;list.push([p[0]+" ("+p[1]+")",o])});
+var have={};D.forEach(function(d){have[d[0]]=1});
+list.forEach(function(x){if(!have[x[0]])D.push(x)});
+if(!st.drinks)st.drinks=D;
+st.seed=1;save();
+}
+function dropShots(){
+if(st.seed>=2)return;
+var keep=[],map={};
+D.forEach(function(d,i){if(/ Shot \(1\.5 oz\)$/.test(d[0]))return;map[i]=keep.length;keep.push(d)});
+var ns={};Object.keys(st.sales).forEach(function(k){if(map[k]!==undefined)ns[map[k]]=st.sales[k]});st.sales=ns;
+st.log=st.log.filter(function(l){return map[l.d]!==undefined}).map(function(l){l.d=map[l.d];return l});
+D.length=0;keep.forEach(function(d){D.push(d)});
+if(!st.drinks)st.drinks=D;
+st.seed=2;save();
+}
+
+function seedCosts(){
+if(st.cseed>=1)return;
+Object.keys(DEFAULT_COSTS).forEach(function(id){
+if(M[id] && (st.cost[id]===undefined || st.cost[id]==="")) st.cost[id]=DEFAULT_COSTS[id];
+});
+st.cseed=1;save();
+}
+
+function seedPars(){
+if(st.pseed>=4)return;if(String(st.par.n_patronreposado)==="5")delete st.par.n_patronreposado;BP.forEach(function(p){var id="n_"+nrm(p[0]+p[1]);if(M[id]&&(st.par[id]===undefined||st.par[id]===""))st.par[id]=Math.round(p[2]*36*100)/100});
+Object.keys(PARS).forEach(function(id){if(M[id]&&(st.par[id]===undefined||st.par[id]===""))st.par[id]=PARS[id]});
+st.pseed=4;save();
+}
+document.addEventListener("click",function(e){var id=e.target.dataset&&e.target.dataset.pc;if(id){var lm=locMap(id);lm.cage=Math.round(((parseFloat(lm.cage)||0)+36)*100)/100;syncQ(id);save();upd(id);var inp=document.querySelector('[data-loc="'+id+'"][data-lid="cage"]');if(inp)inp.value=lm.cage}});
+function seedRecipes(){
+if(st.rseed>=1)return;
+var have={};D.forEach(function(d){have[d[0]]=1});
+RECIPES.forEach(function(r){if(!have[r[0]])D.push([r[0],r[1]])});
+if(!st.drinks)st.drinks=D;
+st.rseed=1;save();
+}
+function expand(u){for(var k=0;k<4;k++){BATCHES.forEach(function(b){var q=u[b.id];if(q){delete u[b.id];Object.keys(b.ing).forEach(function(id){u[id]=(u[id]||0)+q/b.yield*b.ing[id]})}})}return u}
+function seedBatches(){
+if(st.bseed>=1)return;
+var map={};D.forEach(function(d,i){map[d[0]]=i});
+BDRINKS.forEach(function(x){if(map[x[0]]!==undefined)D[map[x[0]]]=[x[0],x[1]];else D.push([x[0],x[1]])});
+if(!st.drinks)st.drinks=D;
+st.bseed=1;save();
+}
+
+/* —— Barcode scanner (native + ZXing polyfill for iOS) —— */
+var scanStream=null, scanTimer=null, scanDetector=null, lastCode="", lastCodeAt=0;
+
+function toast(msg){
+  var t=document.getElementById("toast");
+  if(!t)return;
+  t.textContent=msg;t.hidden=false;
+  clearTimeout(t._h);
+  t._h=setTimeout(function(){t.hidden=true},2200);
+}
+
+function findByBarcode(code){
+  if(!code)return null;
+  var c=String(code).trim();
+  if(st.barcodes[c])return st.barcodes[c];
+  // also try without leading zeros
+  var c2=c.replace(/^0+/,"")||c;
+  if(st.barcodes[c2])return st.barcodes[c2];
+  return null;
+}
+
+function bumpItem(id,n){
+  n=n||1;
+  var lm=locMap(id);
+  lm.cage=Math.round(((parseFloat(lm.cage)||0)+n)*100)/100;
+  syncQ(id);save();
+  var inp=document.querySelector('[data-loc="'+id+'"][data-lid="cage"]');
+  if(inp)inp.value=lm.cage;
+  upd(id);
+  // flash row
+  var row=inp&&inp.closest(".row");
+  if(row){row.classList.add("scan-hit");setTimeout(function(){row.classList.remove("scan-hit")},800)}
+  return q;
+}
+
+function fillAssignSelect(){
+  var sel=document.getElementById("scanItemPick");
+  if(!sel)return;
+  var h='<option value="">Choose item…</option>';
+  I.forEach(function(x){
+    h+='<option value="'+x[0]+'">'+esc(x[1])+' ('+x[2]+')</option>';
+  });
+  sel.innerHTML=h;
+}
+
+async function ensureDetector(){
+  if(scanDetector)return scanDetector;
+  if(!("BarcodeDetector" in globalThis)){
+    throw new Error("Barcode scanning is not available in this browser.");
+  }
+  var formats;
+  try{
+    formats=await BarcodeDetector.getSupportedFormats();
+  }catch(e){formats=["ean_13","ean_8","upc_a","upc_e","code_128","code_39","qr_code","itf"]}
+  // Prefer retail formats first
+  var prefer=["ean_13","upc_a","upc_e","ean_8","code_128","code_39","qr_code","codabar","itf"];
+  var use=prefer.filter(function(f){return !formats||formats.indexOf(f)>=0});
+  if(!use.length)use=formats||prefer;
+  scanDetector=new BarcodeDetector({formats:use});
+  return scanDetector;
+}
+
+var scanTargetId=null; // when set, next scan links to this item
+
+async function startScan(targetId){
+  var ov=document.getElementById("scanOverlay");
+  var vid=document.getElementById("scanVideo");
+  var stEl=document.getElementById("scanStatus");
+  var res=document.getElementById("scanResult");
+  var asg=document.getElementById("scanAssign");
+  if(!ov||!vid)return;
+  scanTargetId=targetId||null;
+  asg.hidden=true;res.textContent="Starting camera…";
+  stEl.textContent=scanTargetId&&M[scanTargetId]?"Link to "+M[scanTargetId].name:"Point at a barcode";
+  lastCode="";lastCodeAt=0;
+  ov.hidden=false;
+  try{
+    await ensureDetector();
+    scanStream=await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{facingMode:{ideal:"environment"}, width:{ideal:1280}, height:{ideal:720}}
+    });
+    vid.srcObject=scanStream;
+    await vid.play();
+    res.textContent="Scanning…";
+    scanLoop();
+  }catch(err){
+    console.error(err);
+    res.textContent="Camera error: "+(err.message||err);
+    stEl.textContent="Allow camera access & use HTTPS";
+  }
+}
+
+function stopScan(){
+  if(scanTimer){clearTimeout(scanTimer);scanTimer=null}
+  var vid=document.getElementById("scanVideo");
+  if(vid){vid.pause();vid.srcObject=null}
+  if(scanStream){scanStream.getTracks().forEach(function(t){t.stop()});scanStream=null}
+  var ov=document.getElementById("scanOverlay");
+  if(ov)ov.hidden=true;
+}
+
+function scanLoop(){
+  var vid=document.getElementById("scanVideo");
+  if(!vid||!scanDetector||document.getElementById("scanOverlay").hidden)return;
+  if(vid.readyState>=2){
+    scanDetector.detect(vid).then(function(codes){
+      if(codes&&codes.length){
+        var raw=codes[0].rawValue;
+        onCode(raw);
+      }
+    }).catch(function(){});
+  }
+  scanTimer=setTimeout(scanLoop,250);
+}
+
+function unlinkBarcodesFor(id){
+  Object.keys(st.barcodes||{}).forEach(function(c){if(st.barcodes[c]===id)delete st.barcodes[c]});
+}
+
+function onCode(code){
+  var now=Date.now();
+  if(code===lastCode && now-lastCodeAt<1500)return; // debounce
+  lastCode=code;lastCodeAt=now;
+  var res=document.getElementById("scanResult");
+  var asg=document.getElementById("scanAssign");
+  // Direct assign mode (from row 📷 button)
+  if(scanTargetId&&M[scanTargetId]){
+    unlinkBarcodesFor(scanTargetId);
+    st.barcodes[code]=scanTargetId;save();
+    asg.hidden=true;
+    var q=bumpItem(scanTargetId,1);
+    res.textContent="Linked ✓ "+M[scanTargetId].name+" → "+q;
+    toast("Linked +1 "+M[scanTargetId].name);
+    if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+    // refresh count list so ▮▮ tag appears
+    setTimeout(function(){if(!document.getElementById("v1").hidden)buildCount()},600);
+    return;
+  }
+  var id=findByBarcode(code);
+  if(id&&M[id]){
+    asg.hidden=true;
+    var q=bumpItem(id,1);
+    res.textContent="✓ "+M[id].name+" → "+q;
+    toast("+1 "+M[id].name);
+    if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+  }else{
+    res.textContent="Code: "+code;
+    asg.hidden=false;
+    asg.dataset.code=code;
+    fillAssignSelect();
+  }
+}
+
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.id==="scanOpen"){startScan(null);return}
+  if(t.id==="scanClose"){stopScan();return}
+  if(t.dataset&&t.dataset.bc){startScan(t.dataset.bc);return}
+  if(t.id==="scanLink"){
+    var asg=document.getElementById("scanAssign");
+    var code=asg&&asg.dataset.code;
+    var id=document.getElementById("scanItemPick").value;
+    if(!code||!id){toast("Pick an item first");return}
+    unlinkBarcodesFor(id);
+    st.barcodes[code]=id;save();
+    var q=bumpItem(id,1);
+    asg.hidden=true;
+    document.getElementById("scanResult").textContent="Linked ✓ "+M[id].name+" → "+q;
+    toast("Linked +1 "+M[id].name);
+    setTimeout(function(){if(!document.getElementById("v1").hidden)buildCount()},600);
+  }
+});
+
+buildCount();
+</script>
+</body>
+</html>
