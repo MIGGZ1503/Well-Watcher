@@ -507,6 +507,12 @@ I.push(["n_redbullwhitepeach","Red Bull White Peach (can)","Mixers & juices","ea
 I.push(["n_redbulloriginal","Red Bull Original (8.4 oz can)","Mixers & juices","btl",8.4,0]);
 I.push(["n_redbullsf","Red Bull Sugar Free (8.4 oz can)","Mixers & juices","btl",8.4,0]);
 I.push(["n_redbullwatermelon","Red Bull Watermelon (8.4 oz can)","Mixers & juices","btl",8.4,0]);
+
+// Extra well liquors from house rail
+[["n_elevate","Elevate Vodka","Vodka"],["n_deepeddygrapefruit","Deep Eddy Grapefruit","Vodka"],["n_midori","Midori","Cordials"],["n_peachtree","Peachtree","Cordials"],["n_watermelonpucker","Watermelon Pucker","Cordials"],["n_greenapplepucker","Green Apple Pucker","Cordials"],["n_butterscotch","Butterscotch Schnapps","Cordials"],["n_cazadores","Cazadores","Tequila"],["n_quattro","Quattro","Cordials"],["n_patronreposado","Patron Reposado","Tequila"],["n_mountgay","Mount Gay","Rum"],["n_jlorh","Jlorh","Other spirits"],["n_cording1530","Cording 1530","Other spirits"],["n_dwares","Dwares","Other spirits"]].forEach(function(p){
+  if(!I.some(function(x){return x[0]===p[0]}))I.push([p[0],p[1],p[2],"btl",25.4,1]);
+});
+
 var o=["Cognac","Cordials","Gin","Rum","Scotch","Tequila","Vodka","Whiskey","Other spirits","Liqueurs & wine","Bottles & Cans","Draft (kegs)","Mixers & juices","Garnish","Pre-made batches"];
 var ix=I.map(function(x,i){return[x,i]});
 ix.sort(function(a,b){var oa=o.indexOf(a[0][2]),ob=o.indexOf(b[0][2]);return (oa-ob)||(oa<12?a[0][1].localeCompare(b[0][1]):a[1]-b[1])});
@@ -544,7 +550,7 @@ var D=[
 var SANG={name:"Topgolf Sangria (1X batch, 40 sangrias)",ing:{n_ruffino:128,n_deepeddyruby:34,n_aperol:9,peach:9,mango:9,sour:34,pine:17},yield:240};
 var st={q:{},sz:{},buf:0,sales:{},days:30,sp:30};
 try{var s=localStorage.getItem("barinv");if(s)st=JSON.parse(s)}catch(e){}
-st.sales=st.sales||{};st.days=st.days||30;st.sp=st.sp||30;st.snap=st.snap||{};st.cost=st.cost||{};st.rec=st.rec||{};st.par=st.par||{};st.barcodes=st.barcodes||{};st.wellOrder=st.wellOrder||[];st.countMode=st.countMode||'cat';st.loc=st.loc||{};st.hist=st.hist||[];st.log=st.log||[];st.purch=st.purch||0;applyMenu();seedDrinks();dropShots();seedPars();seedCosts();seedRecipes();seedBatches();st.log=st.log||[];st.purch=st.purch||0;
+st.sales=st.sales||{};st.days=st.days||30;st.sp=st.sp||30;st.snap=st.snap||{};st.cost=st.cost||{};st.rec=st.rec||{};st.par=st.par||{};st.barcodes=st.barcodes||{};st.wellOrder=st.wellOrder||[];st.countMode=st.countMode||'cat';st.loc=st.loc||{};st.hist=st.hist||[];st.log=st.log||[];st.purch=st.purch||0;applyMenu();seedDrinks();dropShots();seedPars();seedWell();seedCosts();seedRecipes();seedBatches();st.log=st.log||[];st.purch=st.purch||0;
 function save(){try{localStorage.setItem("barinv",JSON.stringify(st))}catch(e){}}
 function isLiq(it){return it.unit==="btl"&&it.cat!=="Mixers & juices"}
 
@@ -962,7 +968,13 @@ if(ty==="b"){var o1={};o1[id]=1;D.push([nn,o1])}
 if(ty==="k"){[["Pint (16 oz)",16],["22 oz",22],["Pitcher (60 oz)",60]].forEach(function(p){var o2={};o2[id]=p[1];D.push([nn+" \u2013 "+p[0],o2])})}});
 sortI();save();buildCount();buildMenu();mm(names.length+" added. Find "+(names.length>1?"them":"it")+" on the Count tab."+(ty==="b"||ty==="k"?" Beer drinks were added to the Menu for sales tracking.":""))}
 });
-function sortI(){var o=["Cognac","Cordials","Gin","Rum","Scotch","Tequila","Vodka","Whiskey","Other spirits","Liqueurs & wine","Bottles & Cans","Draft (kegs)","Mixers & juices","Garnish","Pre-made batches"];var ix=I.map(function(x,i){return[x,i]});ix.sort(function(a,b){var oa=o.indexOf(a[0][2]),ob=o.indexOf(b[0][2]);if(oa<0)oa=99;if(ob<0)ob=99;return (oa-ob)||(oa<12?a[0][1].localeCompare(b[0][1]):a[1]-b[1])});I.length=0;ix.forEach(function(p){I.push(p[0])})}
+function sortI(){
+// Extra well liquors from house rail
+[["n_elevate","Elevate Vodka","Vodka"],["n_deepeddygrapefruit","Deep Eddy Grapefruit","Vodka"],["n_midori","Midori","Cordials"],["n_peachtree","Peachtree","Cordials"],["n_watermelonpucker","Watermelon Pucker","Cordials"],["n_greenapplepucker","Green Apple Pucker","Cordials"],["n_butterscotch","Butterscotch Schnapps","Cordials"],["n_cazadores","Cazadores","Tequila"],["n_quattro","Quattro","Cordials"],["n_patronreposado","Patron Reposado","Tequila"],["n_mountgay","Mount Gay","Rum"],["n_jlorh","Jlorh","Other spirits"],["n_cording1530","Cording 1530","Other spirits"],["n_dwares","Dwares","Other spirits"]].forEach(function(p){
+  if(!I.some(function(x){return x[0]===p[0]}))I.push([p[0],p[1],p[2],"btl",25.4,1]);
+});
+
+var o=["Cognac","Cordials","Gin","Rum","Scotch","Tequila","Vodka","Whiskey","Other spirits","Liqueurs & wine","Bottles & Cans","Draft (kegs)","Mixers & juices","Garnish","Pre-made batches"];var ix=I.map(function(x,i){return[x,i]});ix.sort(function(a,b){var oa=o.indexOf(a[0][2]),ob=o.indexOf(b[0][2]);if(oa<0)oa=99;if(ob<0)ob=99;return (oa-ob)||(oa<12?a[0][1].localeCompare(b[0][1]):a[1]-b[1])});I.length=0;ix.forEach(function(p){I.push(p[0])})}
 function seedDrinks(){
 if(st.seed>=1)return;
 var L={};I.forEach(function(x){L[nrm(x[1])]=x[0]});
@@ -991,6 +1003,16 @@ Object.keys(DEFAULT_COSTS).forEach(function(id){
 if(M[id] && (st.cost[id]===undefined || st.cost[id]==="")) st.cost[id]=DEFAULT_COSTS[id];
 });
 st.cseed=1;save();
+}
+
+
+function seedWell(){
+  if(st.wseed>=1)return;
+  if(st.wellOrder&&st.wellOrder.length){st.wseed=1;save();return}
+  var order=["skyy","n_absolut","n_elevate","n_deepeddygrapefruit","n_deepeddylemon","n_deepeddylime","n_deepeddypineapple","titos","n_hendricks","n_bombaysapphire","n_bacardi","n_donq","n_captainmorgan","n_malibu","n_mountgay","n_fireballblazinapple","n_jlorh","n_cording1530","n_crownroyal","n_crownroyalapple","n_evanwilliams","n_jackdaniels","bulleit","n_jimbeam","n_olesmokyblackberry","n_buffalotrace","n_woodfordreserve","n_jameson","n_knobcreekrye","n_johnniewalkerblack","n_glenlivet","n_dwares","n_angelsenvy","casa","n_espolon","n_ghostblanco","n_cazadores","n_montelobosmezcal","n_patronsilver","n_patronreposado","donjulio","n_milagroreposado","n_lunazulblanco","n_quattro","n_disaronno","n_rumpleminze","n_fireball","n_dekuypertriplesec","n_jagermeister","n_midori","n_peachtree","n_kahlua","n_dekuyperrazzmatazz","n_watermelonpucker","n_greenapplepucker","n_butterscotch"];
+  st.wellOrder=order.filter(function(id){return !!M[id]});
+  st.countMode="well";
+  st.wseed=1;save();
 }
 
 function seedPars(){
